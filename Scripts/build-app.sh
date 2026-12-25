@@ -54,6 +54,8 @@ if [[ -f "$ICON_OUT" ]]; then
   cp "$ICON_OUT" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
 fi
 
+cp -R LICENSE THIRD_PARTY.md LICENSES "$APP_BUNDLE/Contents/Resources/"
+
 # Interface translations (German keys, English table) – regenerate with Scripts/translations_en.py
 python3 Scripts/translations_en.py > /dev/null
 cp -R Resources/Localization/*.lproj "$APP_BUNDLE/Contents/Resources/"

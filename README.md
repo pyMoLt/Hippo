@@ -177,4 +177,4 @@ See [CHANGELOG.md](CHANGELOG.md) for detailed release notes.
 
 Built with [llama.cpp](https://github.com/ggml-org/llama.cpp), [MLX Swift](https://github.com/ml-explore/mlx-swift), and Google's [EmbeddingGemma 2](https://huggingface.co/google/embeddinggemma-300m).
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). [THIRD_PARTY.md](THIRD_PARTY.md) lists all components and their licences.

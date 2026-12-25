@@ -434,7 +434,7 @@ EN = {
 "KI-Server: %@": "AI server: %@",
 "Server & Sprachmodell · %@ · %@": "Server & language model · %@ · %@",
 "%@%@%@": "%@%@%@",
-# Round 6 & Round 7 additions
+# Library, search and reader
 "Bibliothek filtern": "Filter library",
 "PDFs oder Ordner importieren …": "Import PDFs or folders …",
 "Neues Thema …": "New topic …",

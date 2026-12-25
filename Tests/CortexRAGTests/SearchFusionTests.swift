@@ -42,7 +42,7 @@ final class SearchFusionTests: XCTestCase {
         let t = [text("a", page: 1, 1)]
         let f = [figure("b", page: 2, score: 0.1)]
         XCTAssertEqual(SearchFusion.fuse(text: t, figures: f, mode: .text, topK: 8, minFigureScore: 0.5).map(\.isFigure), [false])
-        // "Only images" shows figures even below the floor: the user asked for images explicitly.
+        // "Only images" shows figures even below the floor: images were asked for explicitly.
         XCTAssertEqual(SearchFusion.fuse(text: t, figures: f, mode: .figures, topK: 8, minFigureScore: 0.5).map(\.isFigure), [true])
     }
 
