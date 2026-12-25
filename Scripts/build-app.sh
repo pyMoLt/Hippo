@@ -2,6 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+VERSION=2.0.0
+# Folder for intermediate files; an absolute path ends up in messages of the packages, so releases use a neutral one.
+DERIVED="${HIPPO_DERIVED_DATA:-$PWD/.build-xcode}"
+
 # 1. Ensure static llama.cpp (Metal) library is built
 Scripts/build-llama-metal.sh
 
@@ -23,19 +27,25 @@ fi
 
 # 3. Build Release targets via xcodebuild (required so MLX Swift compiles mlx.metallib)
 # Coverage off: the generated SwiftPM scheme otherwise instruments the release binaries.
-xcodebuild -scheme CortexRAG-Package -configuration Release \
+xcodebuild -scheme Hippo-Package -configuration Release \
   -destination 'platform=macOS,arch=arm64' \
-  -derivedDataPath .build-xcode \
+  -derivedDataPath "$DERIVED" \
   CLANG_ENABLE_CODE_COVERAGE=NO CLANG_COVERAGE_MAPPING=NO \
   build > /dev/null
 
-PRODUCTS_DIR=".build-xcode/Build/Products/Release"
-APP_BUNDLE="build/CortexRAG.app"
+PRODUCTS_DIR="$DERIVED/Build/Products/Release"
+APP_BUNDLE="build/Hippo.app"
 rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
 
-cp "$PRODUCTS_DIR/CortexRAGApp" "$APP_BUNDLE/Contents/MacOS/CortexRAG"
-cp "$PRODUCTS_DIR/cortexrag" "$APP_BUNDLE/Contents/MacOS/cortexrag-cli"
+cp "$PRODUCTS_DIR/HippoApp" "$APP_BUNDLE/Contents/MacOS/Hippo"
+cp "$PRODUCTS_DIR/hippo" "$APP_BUNDLE/Contents/MacOS/hippo-cli"
+# Symbols and debug information are of no use in the app.
+strip -x -S "$APP_BUNDLE/Contents/MacOS/Hippo" "$APP_BUNDLE/Contents/MacOS/hippo-cli" 2> /dev/null
+if [[ -f "Helpers/phonon-coreml-export" ]]; then
+  cp "Helpers/phonon-coreml-export" "$APP_BUNDLE/Contents/MacOS/phonon-coreml-export"
+  chmod +x "$APP_BUNDLE/Contents/MacOS/phonon-coreml-export"
+fi
 
 # Copy MLX Metal bundle and default.metallib beside the binaries and inside Contents/Resources
 for bundle in "$PRODUCTS_DIR"/*.bundle; do
@@ -54,9 +64,36 @@ if [[ -f "$ICON_OUT" ]]; then
   cp "$ICON_OUT" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
 fi
 
-# Interface translations (German keys, English table) – regenerate with Scripts/translations_en.py
+cp -R LICENSE THIRD_PARTY.md LICENSES "$APP_BUNDLE/Contents/Resources/"
+
+# Interface translations (German keys, English table) – compile native Xcode String Catalog (.xcstrings) via xcstringstool
 python3 Scripts/translations_en.py > /dev/null
-cp -R Resources/Localization/*.lproj "$APP_BUNDLE/Contents/Resources/"
+if xcrun --find xcstringstool > /dev/null 2>&1 && [[ -f "Resources/Localization/Localizable.xcstrings" ]]; then
+  xcrun xcstringstool compile "Resources/Localization/Localizable.xcstrings" \
+    --output-directory "$APP_BUNDLE/Contents/Resources" \
+    --language de --language en
+else
+  cp -R Resources/Localization/*.lproj "$APP_BUNDLE/Contents/Resources/"
+fi
+
+# Names in the Services menu and phrases for Siri
+for language in de en; do
+  cp Resources/Localization/$language.lproj/{ServicesMenu,AppShortcuts}.strings "$APP_BUNDLE/Contents/Resources/$language.lproj/" 2> /dev/null || true
+done
+
+# Shortcuts only finds the App Intents through this metadata, which Xcode writes for app targets but not for SwiftPM executables
+INTENTS="$DERIVED/Build/Intermediates.noindex/Hippo.build/Release/HippoApp-p.build/Objects-normal/arm64"
+echo "$INTENTS/HippoApp-primary.swiftconstvalues" > "$INTENTS/const-values.txt"
+xcrun appintentsmetadataprocessor --force --quiet-warnings \
+  --output "$APP_BUNDLE/Contents/Resources" \
+  --toolchain-dir "$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain" \
+  --module-name HippoApp \
+  --sdk-root "$(xcrun --sdk macosx --show-sdk-path)" \
+  --xcode-version "$(xcodebuild -version | awk '/Build version/ { print $3 }')" \
+  --platform-family macOS --deployment-target 26.0 --target-triple arm64-apple-macos26.0 \
+  --source-file-list "$INTENTS/HippoApp.SwiftFileList" \
+  --swift-const-vals-list "$INTENTS/const-values.txt" 2> /dev/null
+[[ -f "$APP_BUNDLE/Contents/Resources/Metadata.appintents/extract.actionsdata" ]] || { echo "error: no App Intents metadata"; exit 1; }
 
 cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -64,19 +101,19 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
 <plist version="1.0">
 <dict>
   <key>CFBundleName</key>
-  <string>CortexRAG</string>
+  <string>Hippo</string>
   <key>CFBundleDisplayName</key>
-  <string>CortexRAG</string>
+  <string>Hippo</string>
   <key>CFBundleIdentifier</key>
-  <string>com.pymolt.CortexRAG</string>
+  <string>com.pymolt.Hippo</string>
   <key>CFBundleVersion</key>
-  <string>1.0.0</string>
+  <string>$VERSION</string>
   <key>CFBundleShortVersionString</key>
-  <string>1.0.0</string>
+  <string>$VERSION</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleExecutable</key>
-  <string>CortexRAG</string>
+  <string>Hippo</string>
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleLocalizations</key>
@@ -87,9 +124,75 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
   <key>CFBundleIconFile</key>
   <string>AppIcon</string>
   <key>LSMinimumSystemVersion</key>
-  <string>15.0</string>
+  <string>26.0</string>
   <key>NSHighResolutionCapable</key>
   <true/>
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key>
+      <string>com.pymolt.Hippo.url</string>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>hippo</string>
+      </array>
+    </dict>
+  </array>
+  <key>NSServices</key>
+  <array>
+    <dict>
+      <key>NSMenuItem</key>
+      <dict>
+        <key>default</key>
+        <string>In Hippo suchen</string>
+      </dict>
+      <key>NSMessage</key>
+      <string>searchFromService</string>
+      <key>NSPortName</key>
+      <string>Hippo</string>
+      <key>NSSendTypes</key>
+      <array>
+        <string>NSStringPboardType</string>
+        <string>public.utf8-plain-text</string>
+      </array>
+    </dict>
+    <dict>
+      <key>NSMenuItem</key>
+      <dict>
+        <key>default</key>
+        <string>Hippo fragen</string>
+      </dict>
+      <key>NSMessage</key>
+      <string>askFromService</string>
+      <key>NSPortName</key>
+      <string>Hippo</string>
+      <key>NSSendTypes</key>
+      <array>
+        <string>NSStringPboardType</string>
+        <string>public.utf8-plain-text</string>
+      </array>
+    </dict>
+  </array>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key>
+      <string>Supported Hippo Documents &amp; Recordings</string>
+      <key>CFBundleTypeRole</key>
+      <string>Viewer</string>
+      <key>LSHandlerRank</key>
+      <string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array>
+        <string>com.adobe.pdf</string>
+        <string>org.idpf.epub-container</string>
+        <string>org.openxmlformats.wordprocessingml.document</string>
+        <string>org.openxmlformats.presentationml.presentation</string>
+        <string>public.audio</string>
+        <string>public.movie</string>
+      </array>
+    </dict>
+  </array>
   <!-- AI servers are user-configured (localhost, Tailscale IPs, LAN hosts) and usually speak plain HTTP. -->
   <key>NSAppTransportSecurity</key>
   <dict>
@@ -114,19 +217,14 @@ for bundle in "$APP_BUNDLE/Contents/Resources"/*.bundle "$APP_BUNDLE/Contents/Ma
   fi
 done
 
-codesign --force --sign "-" "$APP_BUNDLE/Contents/MacOS/cortexrag-cli"
-codesign --force --sign "-" "$APP_BUNDLE/Contents/MacOS/CortexRAG"
+if [[ -f "$APP_BUNDLE/Contents/MacOS/phonon-coreml-export" ]]; then
+  codesign --force --sign "-" "$APP_BUNDLE/Contents/MacOS/phonon-coreml-export"
+fi
+codesign --force --sign "-" "$APP_BUNDLE/Contents/MacOS/hippo-cli"
+codesign --force --sign "-" "$APP_BUNDLE/Contents/MacOS/Hippo"
 codesign --force --deep --sign "-" "$APP_BUNDLE"
 
-# 5. Package release artifacts if ../releases exists
-if [[ -d "../releases" ]]; then
-  rm -rf "../releases/CortexRAG.app" "../releases/CortexRAG-1.0.0-macos-arm64.zip"
-  cp -R "$APP_BUNDLE" "../releases/CortexRAG.app"
-  ditto -c -k --sequesterRsrc --keepParent "$APP_BUNDLE" "../releases/CortexRAG-1.0.0-macos-arm64.zip"
-  echo "Packaged ../releases/CortexRAG-1.0.0-macos-arm64.zip"
-fi
-
 # Clean up intermediate xcodebuild artifacts and profraw files
-rm -rf .build-xcode default.profraw
+rm -rf "$DERIVED" default.profraw
 
-echo "✅ Built & ad-hoc signed $APP_BUNDLE (CLI/MCP: Contents/MacOS/cortexrag-cli)"
+echo "✅ Built & ad-hoc signed $APP_BUNDLE (CLI/MCP: Contents/MacOS/hippo-cli)"

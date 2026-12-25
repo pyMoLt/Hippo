@@ -39,9 +39,18 @@ public actor TextEncoder {
         guard rows.allSatisfy({ !$0.isEmpty && $0.count <= 8192 }) else { throw EmbeddingError.invalid("Text exceeds 8192 tokens; chunk explicitly") }
         return rows
     }
+    private static let lengthBuckets = [32, 64, 128, 192, 256, 320, 384, 512]
+
+    private static func bucketedLength(_ rawLength: Int) -> Int {
+        if let bucket = lengthBuckets.first(where: { $0 >= rawLength }) { return bucket }
+        // Above 512, round up to multiples of 64 so Metal graphs are reused across batches.
+        return min(8192, ((rawLength + 63) / 64) * 64)
+    }
+
     public func encode(_ texts: [String], task: EmbeddingTask = .raw, dimensions: Int = 768) throws -> [[Float]] {
         let rows = try tokenize(texts,task:task)
-        let length = rows.map(\.count).max()!
+        let rawMax = rows.map(\.count).max()!
+        let length = rows.count > 1 ? Self.bucketedLength(rawMax) : rawMax
         let ids = rows.map { $0 + Array(repeating:0,count:length-$0.count) }
         let mask = rows.map { Array(repeating:1,count:$0.count) + Array(repeating:0,count:length-$0.count) }
         return try encodeTokens(ids:ids,mask:mask,dimensions:dimensions)
@@ -79,6 +88,9 @@ public actor TextEncoder {
     public func isVisionEnabled() -> Bool { vision != nil }
     public func disableVision() { vision=nil; Memory.clearCache() }
     public static func clearMLXCache() { Memory.clearCache() }
+    /// Caps MLX's pool of freed Metal buffers. Without a cap the pool keeps every buffer a batch ever needed
+    /// (measured: 41 GB footprint while embedding 400 chunks); the model's own weights are not affected.
+    public static func setCacheLimit(bytes: Int) { Memory.cacheLimit = bytes }
     public func enableAudio(directory: URL) throws { audio=try AudioModel(directory:directory,float32:model.dtype == .float32) }
     public func disableAudio() { audio=nil; Memory.clearCache() }
     public func audioTokenIDs(softTokenCount:Int) throws -> [Int] {

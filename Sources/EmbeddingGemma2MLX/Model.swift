@@ -1,10 +1,12 @@
 import Foundation
 import MLX
+import MLXFast
 import MLXNN
 
-public enum EmbeddingError: Error, CustomStringConvertible {
+public enum EmbeddingError: LocalizedError, CustomStringConvertible {
     case invalid(String)
     public var description: String { switch self { case .invalid(let s): return s } }
+    public var errorDescription: String? { description }
 }
 
 public struct TextConfiguration: Decodable, Sendable {
@@ -91,18 +93,11 @@ public final class TextModel {
         weights.linear(x,key+".weight")
     }
     private func norm(_ x: MLXArray, _ key: String? = nil) -> MLXArray {
-        let f = x.asType(.float32)
-        var y = f * rsqrt(mean(f * f, axis: -1, keepDims: true) + config.rms_norm_eps)
-        if let key { y = y * weights[key+".weight"]!.asType(.float32) }
-        return y.asType(x.dtype)
+        let w = key.flatMap { weights[$0 + ".weight"] } ?? MLXArray.ones([x.dim(-1)], dtype: x.dtype)
+        return MLXFast.rmsNorm(x, weight: w, eps: config.rms_norm_eps)
     }
-    private func rotary(_ x: MLXArray, positions: MLXArray, theta: Float) -> MLXArray {
-        let d = x.dim(-1), half = x.dim(-1)/2
-        let frequencies = 1 / pow(MLXArray(theta), MLXArray(stride(from: 0, to: d, by: 2)).asType(.float32) / Float(d))
-        let a = positions.asType(.float32).expandedDimensions(axis: -1) * frequencies
-        let angles = concatenated([a,a], axis: -1).expandedDimensions(axis: 1)
-        let rotated = concatenated([-x[.ellipsis, half...], x[.ellipsis, ..<half]], axis: -1)
-        return x * cos(angles).asType(x.dtype) + rotated * sin(angles).asType(x.dtype)
+    private func rotary(_ x: MLXArray, theta: Float) -> MLXArray {
+        MLXFast.RoPE(x, dimensions: x.dim(-1), traditional: false, base: theta, scale: 1.0, offset: 0)
     }
     public static func attentionMask(_ mask: MLXArray, length: Int, window: Int?) -> MLXArray {
         let full = mask.asType(.bool).reshaped(mask.dim(0), 1, 1, length)
@@ -140,7 +135,6 @@ public final class TextModel {
         }
         let projected = (linear(x,"ple.per_layer_model_projection") * (1 / sqrt(Float(config.hidden_size)))).reshaped(batch,length,config.num_hidden_layers,config.hidden_size_per_layer_input)
         let perLayer = norm(projected, "ple.per_layer_projection_norm")
-        let positions = MLXArray(0..<length).reshaped(1,length)
         let full = Self.attentionMask(padding,length:length,window:nil)
         let local = Self.attentionMask(padding,length:length,window:config.sliding_window)
         for i in 0..<config.num_hidden_layers {
@@ -150,8 +144,8 @@ public final class TextModel {
             let kind = config.layer_types[i]
             let theta = config.rope_parameters[kind]!.rope_theta
             let z = norm(x,p+"input_layernorm")
-            let q = rotary(norm(linear(z,a+"q_proj").reshaped(batch,length,config.num_attention_heads,h),a+"q_norm").transposed(0,2,1,3),positions:positions,theta:theta)
-            let k = rotary(norm(linear(z,a+"k_proj").reshaped(batch,length,kv,h),a+"k_norm").transposed(0,2,1,3),positions:positions,theta:theta)
+            let q = rotary(norm(linear(z,a+"q_proj").reshaped(batch,length,config.num_attention_heads,h),a+"q_norm").transposed(0,2,1,3),theta:theta)
+            let k = rotary(norm(linear(z,a+"k_proj").reshaped(batch,length,kv,h),a+"k_norm").transposed(0,2,1,3),theta:theta)
             let v = norm(linear(z,a+"v_proj").reshaped(batch,length,kv,h)).transposed(0,2,1,3)
             let attended = MLXFast.scaledDotProductAttention(queries:q,keys:k,values:v,scale:1,mask:.array(kind == "sliding_attention" ? local : full)).transposed(0,2,1,3).reshaped(batch,length,-1)
             x = x + norm(linear(attended,a+"o_proj"),p+"post_attention_layernorm")

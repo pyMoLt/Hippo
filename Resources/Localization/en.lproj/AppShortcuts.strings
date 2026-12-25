@@ -1,0 +1,5 @@
+"In ${applicationName} suchen" = "Search in ${applicationName}";
+"Suche in ${applicationName}" = "Search ${applicationName}";
+"${applicationName} fragen" = "Ask ${applicationName}";
+"Frage ${applicationName}" = "Ask ${applicationName} a question";
+"In ${applicationName} importieren" = "Import to ${applicationName}";

@@ -1,180 +1,222 @@
-<div align="center">
-  <img src=".github/assets/icon.png" alt="CortexRAG" width="128" height="128">
-  <h1 align="center">CortexRAG</h1>
-  <p align="center"><strong>Local multimodal knowledge base for textbooks, slides and technical documents on macOS.</strong></p>
-  <p align="center">Index PDFs, lecture slides and study scripts locally on Apple Silicon — with hybrid vector + BM25 search, Apple Vision figure extraction, cited AI synthesis, and a built-in CLI &amp; MCP server.</p>
-  <p align="center">
-    <a href="https://github.com/pyMoLt/CortexRAG/releases/latest"><img src="https://img.shields.io/github/v/release/pyMoLt/CortexRAG?style=flat-square&label=release&color=blue" alt="Latest Release"></a>
-    <img src="https://img.shields.io/badge/macOS-15%2B-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS 15+">
-    <img src="https://img.shields.io/badge/Apple_Silicon-M1%20%E2%80%93%20M4-6e56cf?style=flat-square&logo=apple&logoColor=white" alt="Apple Silicon">
-    <img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6">
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT License"></a>
-  </p>
-</div>
-
 <p align="center">
-  <img src=".github/assets/overview.jpg" alt="CortexRAG Ask view with cited AI synthesis and extracted figures" width="860">
+  <img src=".github/assets/icon.png" width="128" height="128" alt="Hippo icon">
 </p>
 
-CortexRAG turns folders of PDFs, lecture slides, and technical books into a fast, searchable local knowledge base on your Mac. Text passages and visual figures are embedded on-device with **Google EmbeddingGemma 2** (`llama.cpp` Metal or **MLX Swift**), stored in a local SQLite + FTS5 database, and queried in milliseconds — with optional cross-encoder reranking, streaming AI synthesis with clickable `[1]`, `[2]` citations, and a zero-config **CLI & MCP server** for coding agents.
-
----
-
-## Features
-
-- **Hybrid Search & RRF Fusion** — Combines 768-dimensional Matryoshka vector embeddings (`EmbeddingGemma 2`) with SQLite FTS5 BM25 keyword scoring via Reciprocal Rank Fusion (RRF). Adjacent hits from the same document are automatically merged with surrounding context.
-- **Figure Extraction & Visual Search** — Renders PDF pages and uses **Apple Vision** layout analysis to detect, crop, and deduplicate diagrams, charts, and tables. Both full slides and individual figure crops can be embedded with the multimodal vision projector and searched alongside text.
-- **Library & Hierarchical Folder Tree** — Organize documents into **Areas** (*Bereiche*), **Topics** (*Themen*), and watched folders. Imported folder hierarchies are mirrored in the sidebar with multi-level checkboxes to scope any search to a single PDF, subfolder, topic, or area. Original files stay in place and are never duplicated.
-- **Instant Peek & Built-in PDF Reader** — Press <kbd>Space</kbd> on any search hit for an instant Quick-Look-style preview with Up/Down navigation, or press <kbd>Return</kbd> to open the built-in PDF Reader with exact multi-line passage highlighting, outline navigation, and extracted figure thumbnails.
-- **Local & Remote AI Server Profiles** — Stream structured answers with inline `[1]`, `[2]` citations and multi-turn KV-cached follow-up questions from any OpenAI-compatible endpoint (`oMLX`, `LM Studio`, `Ollama`), with automatic failover between local and remote LAN/Tailscale profiles.
-- **CLI & MCP Server for Coding Agents** — Ships with `cortexrag-cli` inside the app bundle (`stdio` JSON-RPC 2.0 MCP server + CLI). Toggle agent access on or off directly from the app toolbar; when active, agents can search text and figures, inspect tables of contents, expand surrounding chunks, or receive base64-encoded diagram crops.
+<h1 align="center">Hippo</h1>
 
 <p align="center">
-  <img src=".github/assets/results.jpg" alt="Hybrid search results with text chunks and figure hits" width="420">
-  <img src=".github/assets/library.jpg" alt="Hierarchical library sidebar and document browser" width="420">
+  <strong>Ask your own documents. Everything stays on your Mac.</strong><br>
+  Search · answers with sources · a reader that explains · study material · access for AI agents
+</p>
+
+<p align="center">
+  <a href="https://github.com/pyMoLt/Hippo/releases/latest"><img src="https://img.shields.io/github/v/release/pyMoLt/Hippo?label=download&color=6c5ce7" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/macOS-26%2B-555" alt="macOS 26+">
+  <img src="https://img.shields.io/badge/Apple%20Silicon-only-555" alt="Apple Silicon">
+  <img src="https://img.shields.io/badge/Swift-6-f05138" alt="Swift 6">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-555" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <img src=".github/assets/overview.webp" width="860" alt="A question about the Raft algorithm, answered from lecture notes with numbered sources">
+</p>
+
+Lecture slides, textbooks, scripts, recordings: the answer is somewhere in there. Drop your folders into Hippo and ask. It finds the passage, the figure or the minute of the lecture, writes an answer, and every `[1]` takes you to the exact place it came from.
+
+Search, text recognition, transcription and reading aloud run on your Mac. For written answers Hippo talks to a language model **you** run, on this Mac or in your network, or to Apple Intelligence. There is no account, no subscription and no telemetry.
+
+> **You know this app as CortexRAG?** Hippo is the same project under a new name. On the first launch it takes over your library. Nothing has to be indexed again.
+
+## What it does
+
+### Find it, with proof
+
+Ask a question or type a few words. Hippo searches by meaning and by exact words at once, in German and English, and also finds figures and tables. Drop in a picture to find similar ones. Follow-up questions build on the conversation, and *Connected* search links terms across documents.
+
+Click a source to see the original wording, the page and the figure. If your documents do not say something, the model is told to admit it instead of guessing.
+
+<p align="center">
+  <img src=".github/assets/figures.webp" width="860" alt="Search for figures in dark mode: the Frank–Starling curves with an answer above">
+</p>
+
+### Read with someone who knows the rest
+
+Open a document and ask about the page in front of you, the whole document or your library. After each answer Hippo suggests two questions that lead on, or quizzes you. If the open document has no answer, it looks through your other documents by itself and tells you that it did.
+
+This also works with a **single file** that is not in your library: open it, ask, close it. Nothing is stored.
+
+<p align="center">
+  <img src=".github/assets/reader.webp" width="860" alt="The reader with a page about the heart, an answer next to it and suggested follow-up questions">
+</p>
+
+- Search a script by meaning, not only by words, and see what your other documents say about a passage.
+- Highlight, take notes, cover your highlights and recall them, or turn a figure into a card with hidden labels.
+- Have the text read aloud sentence by sentence, with a voice on your Mac.
+- **Study mode** walks you through a folder: learned, skip, repeat.
+
+### Turn your material into study material
+
+Pick documents and a topic. Hippo makes study sheets, comparison tables, exam questions, quizzes, clinical cases, timelines, infographics, mind maps, slide decks and podcasts from them, and only from them. Statements carry their source, and numbers that do not stand on the cited page are pointed out.
+
+<p align="center">
+  <img src=".github/assets/infographic.webp" width="420" alt="Infographic about cardiac output with key figures and topic panels">
+  <img src=".github/assets/slides.webp" width="420" alt="Slide deck with the four steps of a leader election">
 </p>
 <p align="center">
-  <img src=".github/assets/agents.jpg" alt="CLI and MCP agent access and tool overview" width="420">
-  <img src=".github/assets/settings.jpg" alt="Local and remote AI server profiles and engine settings" width="420">
+  <img src=".github/assets/quiz.webp" width="420" alt="Multiple-choice quiz with explanations and links to the source">
+  <img src=".github/assets/plan.webp" width="420" alt="Topic map and study plan made from the library">
 </p>
 
----
+- **Study plans** sort hundreds of documents by topic and spread them over the days until your exam. No document is left out.
+- **Flashcards** are scheduled with FSRS-5 and can be exported to Anki.
+- **Slide decks** come with speaker notes and open in PowerPoint; sheets are saved as PDF, Markdown or LaTeX.
 
-## Models and Engines
+### Keep one library for everything
 
-Embeddings and cross-encoder reranking run **100% locally on Apple Silicon** via Metal or MLX. Model weights are downloaded on demand into `~/Library/Application Support/CortexRAG/Models/` during first-launch setup or from Settings.
+Your files stay where they are. Hippo links them, watches the folders you choose and picks up what is new. PDFs, Office files, e-books, web pages and recordings stand on the same shelves, with your progress on each of them.
 
-| Component | Model / Engine | Size | Role |
-| :--- | :--- | ---: | :--- |
-| **Text Embeddings** | `EmbeddingGemma 2` (300M, Q8_0 GGUF / MLX) | ~310 MB | Multilingual 768D / 512D / 256D Matryoshka text vectors (`llama.cpp` Metal or MLX Swift) |
-| **Vision Projector** | `EmbeddingGemma 2 mmproj` (SigLIP, Q8_0 / BF16) | ~555 MB | Multimodal image embeddings for slides, diagrams, and charts |
-| **Lexical Reranker** | `Cortex Neural-Lexical Cross-Scorer` | 0 MB | Built-in phrase, token, and numeric unit boost (< 2 ms latency) |
-| **Neural Reranker** *(optional)* | `BAAI/bge-reranker-v2-m3` (Q8_0 GGUF) | ~635 MB | Multilingual cross-attention reranker for technical & academic terminology |
-| **Neural Reranker** *(optional)* | `Qwen/Qwen3-Reranker-0.6B` (Q8_0 GGUF) | ~639 MB | Fast 0.6B cross-encoder optimized for Apple Silicon Metal |
-| **AI Synthesis** *(optional)* | OpenAI-compatible Server (`oMLX`, `LM Studio`, `Ollama`) | External | Streams cited answers (`[1]`, `[2]`), reasoning blocks (`<think>`), and vision inputs |
+<p align="center">
+  <img src=".github/assets/library.webp" width="860" alt="The library with recently opened documents and shelves by subject">
+</p>
 
----
+### Let your agents look things up
+
+Coding agents and scripts can search your library through a command-line tool and an MCP server. They see what you allow: the whole library, only your current selection, or nothing. [How to connect them](#agents-cli-and-mcp)
+
+<details>
+<summary><strong>More details</strong></summary>
+
+<br>
+
+- **Formats**: PDF, Word, RTF, OpenDocument, Pages, PowerPoint, Keynote, Excel, CSV, EPUB, Markdown, HTML, plain text; audio (`m4a`, `mp3`, `wav`, `flac` …) and video (`mp4`, `mov`, `m4v`). `.pptx`, `.xlsx` and `.csv` are read without other software. Pages, Keynote and older Office formats need the free LibreOffice, which also draws slides exactly as they look.
+- **Scans and figures**: Apple Vision reads scanned pages and cuts out diagrams, charts and tables with their captions.
+- **Recordings**: transcribed on your Mac, with a transcript that follows the playback.
+- **Quick Search**: `⌥⌘Space` opens a search field above any app. No accessibility permission needed.
+- **macOS**: Services menu, Shortcuts actions, `hippo://` links, and a menu bar icon that takes files.
+- **Energy**: *Power saver*, *Balanced*, *Maximum* or automatic. Indexing can pause on battery, and local language models can be held to a number of watts.
+- **Your model, your settings**: several servers side by side, a different one per task, and every parameter is either the server's default or your own value.
+- **Look**: light and dark, accent colours, text sizes, and three styles for the follow-up field.
+- **Languages**: English and German. The search works across both.
+
+</details>
+
+## What you need
+
+- A Mac with Apple Silicon and macOS 26 or newer.
+- About 1 GB for the search model, which the setup assistant downloads.
+- For written answers *(optional)*: a language model. Search, reader and library work without one.
+
+| Language model | Good to know |
+|---|---|
+| [**oMLX**](https://github.com/jundot/omlx) *(recommended)* | Fast on Apple Silicon and keeps the conversation in memory, so follow-up questions start quickly |
+| **LM Studio**, **Ollama** | Easy to set up; Hippo can load and unload their models |
+| **Any OpenAI-compatible server** | On this Mac, in your network or elsewhere |
+| **Apple Intelligence** | Built into macOS, no server needed, shorter answers |
+
+A model that understands images can also explain figures and scanned pages.
 
 ## Install
 
-### Download a release
+1. Download the DMG from [Releases](https://github.com/pyMoLt/Hippo/releases/latest), open it and drag **Hippo** onto the Applications folder. There is also a ZIP with the same app.
+2. The app is signed locally and not notarized by Apple, so macOS blocks the first launch. Open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. Or run this in Terminal:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/Hippo.app
+   ```
+3. The setup assistant downloads the search model and connects your language model. You can skip every step and come back later.
 
-1. Download **`CortexRAG-1.0.0-macos-arm64.zip`** from the [latest release](https://github.com/pyMoLt/CortexRAG/releases/latest).
-2. Unzip the archive and drag **CortexRAG.app** into `/Applications`.
-3. Because the release build is **ad-hoc signed** (not notarized with a paid Apple Developer ID), macOS Gatekeeper will quarantine the downloaded app on first launch. Clear the quarantine attribute in Terminal:
+Coming from CortexRAG? Quit it first, then open Hippo. Once your library is there, you can delete the old app.
+
+## Models
+
+You can start with the defaults. Under **Settings → Models** you can switch, compare models on your own library in the *Lab*, or add your own GGUF model from Hugging Face. A new search model builds its index in the background while the old one keeps working.
+
+| Task | Default | Alternatives |
+|---|---|---|
+| **Search** (text, images, audio) | EmbeddingGemma 2, on the GPU or the Neural Engine | **Nemotron 3.5 Embed 1B** for the best results in our tests, Qwen3-Embedding, Jina v5 omni, Granite R2 |
+| **Sorting the best hits** *(optional)* | Built-in word rules | Nemotron 3.5 Rerank 1B, Qwen3-VL-Reranker 2B, Qwen3 Reranker 0.6B, BGE v2-M3, Jina m0 and v3 |
+| **Transcription** | Apple SpeechAnalyzer | Parakeet, Cohere Transcribe 2, Whisper Large v3 Turbo |
+| **Voices** | macOS voices | Supertonic 3, Pocket TTS, Kokoro and others |
+
+Models are downloaded only when you choose them. Each one shows its licence first; some, such as Jina, are for private use only.
+
+**How fast is it?** Measured on a MacBook Pro with M5 Pro, a library of about 590 documents with 32,000 passages, and a local 35B model:
+
+| Step | Result |
+|---|---|
+| Finding candidates among 32,000 passages | about 1.5 ms |
+| Whole search including re-sorting | 1 to 1.5 s (the first one after launch takes longer) |
+| First word of a follow-up answer | 0.3 to 1.4 s, with 55 to 93 % of the request taken from the cache |
+| App in the background | about 0.1 % CPU |
+
+## Agents: CLI and MCP
+
+The command-line tool is part of the app and works while Hippo is running. The **Agents** switch in the sidebar allows or blocks access; quitting Hippo ends it as well.
+
+To use it by its short name, choose `hippo-cli` or `hippo` in the setup assistant or on the **Agents** page and click **Set up**. macOS asks once for the administrator password. The full path `/Applications/Hippo.app/Contents/MacOS/hippo-cli` works without any setup.
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/CortexRAG.app
+hippo-cli status                                                  # library, engine, current selection
+hippo-cli search "raft leader election" --top-k 6 --compact       # passages and figures as compact JSON
+hippo-cli search "normal values" --content tables --kind slides   # only tables in slides
+hippo-cli figures "frank starling curve"                          # only figures
+hippo-cli read "Raft Consensus" --pages 2-3                       # text of a page range
+hippo-cli expand <chunk_id> --before 2 --after 2                  # more text around a passage
 ```
 
-Alternatively, right-click **CortexRAG.app** in `/Applications`, choose **Open**, and click **Open Anyway** under **System Settings → Privacy & Security**.
-
-### First launch
-
-On first launch, the Setup Assistant initializes `~/Library/Application Support/CortexRAG/`, downloads **Google EmbeddingGemma 2** (~865 MB total for text + vision), and lets you optionally configure a cross-encoder reranker and your local or remote OpenAI-compatible LLM server (`http://127.0.0.1:8000/v1`, `http://127.0.0.1:1234/v1`, or `http://127.0.0.1:11434/v1`).
-
----
-
-## CLI and MCP
-
-`CortexRAG.app` embeds `cortexrag-cli` at `/Applications/CortexRAG.app/Contents/MacOS/cortexrag-cli`. Both the CLI and the MCP server communicate with the running app over a Unix domain socket (`/tmp/cortexrag.sock`) — quitting the app or flipping the **Agents** switch immediately revokes external access.
-
-### Command-line usage
-
-```bash
-CLI="/Applications/CortexRAG.app/Contents/MacOS/cortexrag-cli"
-
-# Inspect library hierarchy, document counts, and active UI scope
-"$CLI" status
-
-# Hybrid search (text + figures) with compact JSON output for scripts/agents
-"$CLI" search "distributed consensus raft leader election" --collection "Distributed Systems" --top-k 6 --compact
-
-# Search extracted figures and diagrams only
-"$CLI" figures "state machine replication diagram" --top-k 5
-
-# Crop and retrieve all figures on a specific PDF page
-"$CLI" page-figures "Distributed_Systems" --page 14 --compact
-
-# Read full indexed text of a page range or expand context around a chunk
-"$CLI" read "Distributed_Systems" --pages 10-14
-"$CLI" expand <chunk_id> --before 2 --after 2
-```
-
-### MCP server configuration
-
-Add `cortexrag-cli` with the `mcp` subcommand to any MCP-compatible coding agent or IDE (`mcpServers` configuration):
+For agents and editors that speak MCP:
 
 ```json
 {
   "mcpServers": {
-    "cortexrag": {
-      "command": "/Applications/CortexRAG.app/Contents/MacOS/cortexrag-cli",
+    "hippo": {
+      "command": "/Applications/Hippo.app/Contents/MacOS/hippo-cli",
       "args": ["mcp"]
     }
   }
 }
 ```
 
-Exposed read-only MCP tools include `cortex_list_library`, `cortex_search_knowledge` (with `chunk_granularity`, `max_chars_per_chunk`, `min_score`, and `include_base64_images`), `cortex_search_figures`, `cortex_get_page_figures`, `cortex_expand_context`, `cortex_read_pages`, and `cortex_get_document_overview`.
-
----
+The server offers tools to list the library, search text and figures, read pages, expand passages and get the outline of a document. They cannot change your documents. The page **Agents** shows ready-made commands for your library and a log of every request. The tool speaks the language of the app; `--lang en` or `--lang de` changes it for one call.
 
 ## Privacy
 
-| Data | Where it lives | Leaves your Mac? |
-| :--- | :--- | :--- |
-| **Original PDFs & slides** | In their original folders on disk (linked, never copied) | No |
-| **SQLite index & vectors** | `~/Library/Application Support/CortexRAG/Database/cortexrag.sqlite` | No |
-| **Rendered pages & figure crops** | `~/Library/Application Support/CortexRAG/Assets/{Pages,Figures}/` | No |
-| **Embedding & reranker weights** | `~/Library/Application Support/CortexRAG/Models/` | Downloaded once from Hugging Face |
-| **AI synthesis prompts** | Sent only to your configured OpenAI-compatible server (`127.0.0.1` or LAN/Tailscale host) | Only if you configure a remote server |
-| **Telemetry / analytics** | None | Never |
-
----
+| What | Where it goes |
+|---|---|
+| Your files | Stay in their folders. Hippo links them and never changes them |
+| Index, notes, progress, cards, transcripts | `~/Library/Application Support/Hippo/` on your Mac |
+| Your questions and the passages found | Only to the language model you set up |
+| API keys of language models | Encrypted in the settings file with a key in the Secure Enclave of your Mac, sent only to the server they belong to |
+| Search, speech and voice models | Downloaded from Hugging Face when you choose them, then used offline |
+| Apple Private Cloud Compute | Off. Used only if you turn it on |
+| Telemetry | None |
 
 ## Build from source
 
-Requirements: **macOS 15.0+** (Sequoia or later), **Apple Silicon** (`arm64`), **Xcode 16+** with Command Line Tools, `cmake`, and `python3`.
+You need Xcode 27 or newer, `cmake` and `python3`.
 
 ```bash
-git clone https://github.com/pyMoLt/CortexRAG.git
-cd CortexRAG
-
-# Build static llama.cpp Metal libraries, compile Release targets, and create build/CortexRAG.app
-./Scripts/build-app.sh
-
-# Run the test suite
-swift test
+git clone https://github.com/pyMoLt/Hippo.git
+cd Hippo
+./Scripts/build-app.sh   # builds llama.cpp and the app into build/Hippo.app
+swift test               # runs the unit tests
 ```
 
-### Project structure
+`./Scripts/package-release.sh` builds the DMG and the ZIP.
 
-| Path | Description |
-| :--- | :--- |
-| `Sources/CortexCore/` | SQLite + FTS5 database, hybrid search & RRF fusion, text/caption cleaning, reranker, LLM streaming client, settings |
-| `Sources/CortexEmbedders/` | `llama.cpp` Metal C-API bridge and `MLX Swift` backend for `EmbeddingGemma 2` (text + vision) and GGUF cross-encoders |
-| `Sources/CortexVision/` | PDFKit + Apple Vision layout analysis, slide vs. prose heuristics, figure cropping, and adaptive image vector pipeline |
-| `Sources/CortexIPC/` | Unix domain socket server/client (`cortex.sock`) connecting the macOS app with `cortexrag-cli` and MCP agents |
-| `Sources/CortexRAGApp/` | Native SwiftUI macOS interface (Ask view, PDF Reader with passage highlighting, Figures gallery, Library sidebar, Agents, Settings) |
-| `Sources/cortexrag-cli/` | Command-line interface and `stdio` JSON-RPC 2.0 Model Context Protocol (MCP) server |
-| `Scripts/` | Build scripts (`build-app.sh`, `build-llama-metal.sh`) and English localization generator (`translations_en.py`) |
-| `Tests/CortexRAGTests/` | Unit tests for hybrid search, scope filtering, text/caption cleaning, chunk location, and settings migration |
+| Folder | Contents |
+|---|---|
+| `Sources/HippoCore/` | Database, search, answers, study material, study plans, export, settings |
+| `Sources/HippoEmbedders/` | Search and re-sorting models on llama.cpp (Metal), Core ML and MLX |
+| `Sources/HippoVision/` | Pages, scans, figures, Office files |
+| `Sources/HippoAudio/` | Transcription, voices, reading aloud |
+| `Sources/HippoIPC/` | Connection between the app, the command-line tool and MCP |
+| `Sources/HippoApp/`, `Sources/FlowUI/` | The app and its design components |
+| `Sources/hippo-cli/` | Command-line tool and MCP server |
+| `Vendor/`, `Helpers/` | Code of other projects that is built in |
+| `Tests/HippoTests/` | Unit tests |
 
----
-
-## Versions
-
-See [CHANGELOG.md](CHANGELOG.md) for detailed release notes.
-
-| Version | Highlights |
-| :--- | :--- |
-| **1.0.0** | Initial public release: hybrid dense + BM25 search (`EmbeddingGemma 2`), Apple Vision figure extraction, built-in PDF Reader with chunk highlighting, local/remote LLM server profiles with KV-cached follow-ups, English & German UI, and `cortexrag-cli` / MCP server. |
-
----
+What changed in each version is in the [CHANGELOG](CHANGELOG.md).
 
 ## Credits and license
 
-Built with [llama.cpp](https://github.com/ggml-org/llama.cpp), [MLX Swift](https://github.com/ml-explore/mlx-swift), and Google's [EmbeddingGemma 2](https://huggingface.co/google/embeddinggemma-300m).
-
-Released under the [MIT License](LICENSE).
+Hippo is released under the [MIT License](LICENSE). It is built on [llama.cpp](https://github.com/ggml-org/llama.cpp), [MLX Swift](https://github.com/ml-explore/mlx-swift), [FluidAudio](https://github.com/FluidInference/FluidAudio) and [swift-transformers](https://github.com/huggingface/swift-transformers). [THIRD_PARTY.md](THIRD_PARTY.md) lists all components and their licences. Models have licences of their own, which the app shows before you download them.
