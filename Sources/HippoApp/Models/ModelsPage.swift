@@ -305,13 +305,22 @@ struct ModelsPage: View {
                 }
             }
         )
-        return VStack(alignment: .leading, spacing: 8) {
-            FlowChoiceCards(selection: mode, choices: [
+        let footerText: String = {
+            switch mode.wrappedValue {
+            case .textOnly:
+                return "Abbildungen werden über ihre Beschriftung gefunden (kein Bildmodell nötig). Vorlesungsaufnahmen werden immer transkribiert und als Text durchsuchbar."
+            case .textAndImages:
+                return "Zusätzlich Bildvektoren für Abbildungen und Folien. Vorlesungsaufnahmen werden immer transkribiert und als Text durchsuchbar."
+            case .all:
+                return "Zusätzlich Bildvektoren und direktes Audio-Signal neben dem Transkript. Vorlesungsaufnahmen werden immer transkribiert und als Text durchsuchbar."
+            }
+        }()
+        return FlowGroup("Suchumfang", footer: footerText) {
+            FlowModeStrip(selection: mode, choices: [
                 FlowChoice(.textOnly, "Nur Text", caption: "Abbildungen über Beschriftung, kein Bildmodell", symbol: "text.alignleft"),
                 FlowChoice(.textAndImages, "Text + Bilder", caption: "Zusätzlich Bildvektoren für Abbildungen und Folien", symbol: "photo.on.rectangle"),
                 FlowChoice(.all, "Text, Bild & Audio", caption: "Plus direktes Audio-Signal neben dem Transkript", symbol: "waveform.and.magnifyingglass"),
             ])
-            FlowNote("Qualitätsstandard im Labor (Text + Bild): Nemotron 3.5 Embed 1B. Tempo-Standard: EmbeddingGemma 2. Vorlesungsaufnahmen werden immer transkribiert und als Text durchsuchbar.", systemImage: "info.circle")
         }
     }
 

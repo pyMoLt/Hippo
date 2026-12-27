@@ -748,22 +748,30 @@ public struct SetupAssistantView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(flow: "Energie, Integration & Unterlagen")
                     .flowFont(size: 19, weight: .bold)
-                Text(flow: "Bestimme das Leistungsprofil für Indizierung und Akku-Betrieb sowie Systemfunktionen wie die globale Schnellsuche.")
+                Text(flow: vm.hasInternalBattery
+                     ? "Bestimme das Leistungsprofil für Indizierung und Akku-Betrieb sowie Systemfunktionen wie die globale Schnellsuche."
+                     : "Bestimme das Leistungsprofil für Indizierung sowie Systemfunktionen wie die globale Schnellsuche.")
                     .flowFont(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            FlowChoiceCards(selection: energyMode, choices: [
+            FlowChoiceCards(selection: energyMode, choices: vm.hasInternalBattery ? [
                 FlowChoice(.auto, "Auto", caption: "Netzteil: Maximal · Akku: Sparsam", symbol: "bolt.badge.automatic"),
+                FlowChoice(.saver, "Energiesparen", caption: "1 Worker, minimaler RAM", symbol: "leaf.fill"),
+                FlowChoice(.balanced, "Ausgewogen", caption: "Mittlere Batches & GPU-Last", symbol: "gauge.with.dots.needle.50percent"),
+                FlowChoice(.maximum, "Maximal", caption: "Volle Parallelisierung & Tempo", symbol: "hare.fill"),
+            ] : [
                 FlowChoice(.saver, "Energiesparen", caption: "1 Worker, minimaler RAM", symbol: "leaf.fill"),
                 FlowChoice(.balanced, "Ausgewogen", caption: "Mittlere Batches & GPU-Last", symbol: "gauge.with.dots.needle.50percent"),
                 FlowChoice(.maximum, "Maximal", caption: "Volle Parallelisierung & Tempo", symbol: "hare.fill"),
             ])
 
             FlowGroup("Systemintegration & Komfort") {
-                Toggle(isOn: $vm.settings.indexOnlyOnACPower) {
-                    FlowLabel("Nur am Netzteil indizieren", caption: "Schont den Akku unterwegs beim Import großer PDF-Sammlungen")
+                if vm.hasInternalBattery {
+                    Toggle(isOn: $vm.settings.indexOnlyOnACPower) {
+                        FlowLabel("Nur am Netzteil indizieren", caption: "Schont den Akku unterwegs beim Import großer PDF-Sammlungen")
+                    }
                 }
                 Toggle(isOn: $vm.settings.quickSearchEnabled) {
                     FlowLabel("Globale Schnellsuche (⌥⌘Leertaste)", caption: "Schwebendes Suchfenster aus jeder App heraus öffnen")

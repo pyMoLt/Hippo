@@ -261,16 +261,19 @@ public actor LLMWorkScheduler {
     }
 
     /// Resolves how many concurrent LLM requests are allowed for Create / enrichment workloads
-    /// based on settings, endpoint profile, active energy tier, VM pressure, and local Watt cap.
+    /// based on settings, endpoint profile, active energy tier, hardware memory class, VM pressure, and local Watt cap.
     public static func resolvedConcurrency(
         settings: HippoSettings,
         profile: LLMServerProfile?,
         energyTier: EffectiveEnergyProfile.Tier,
         telemetry: SystemPowerTelemetry,
-        baselineSystemWatts: Double? = nil
+        baselineSystemWatts: Double? = nil,
+        hardware: HippoHardwareProfile = .current
     ) -> Int {
         let isRemote = profile?.isRemote ?? false
         let profileCap = max(1, min(8, profile?.maxParallelRequests ?? (isRemote ? 6 : 4)))
+        let memClass = settings.resolvedMemoryClass(for: hardware)
+        let localSafeCap = hardware.maxSafeLocalLLMConcurrency(memoryClass: memClass)
 
         let desired: Int
         // With a watt cap the requests run one after the other anyway.
@@ -285,9 +288,9 @@ public actor LLMWorkScheduler {
             case .saver:
                 desired = isRemote ? min(2, profileCap) : 1
             case .balanced:
-                desired = min(isRemote ? 4 : 2, profileCap)
+                desired = min(isRemote ? 4 : min(2, localSafeCap), profileCap)
             case .maximum:
-                desired = profileCap
+                desired = isRemote ? profileCap : min(profileCap, localSafeCap)
             }
         }
 

@@ -30,6 +30,14 @@ struct SearchPage: View {
             })
     }
 
+    private var activeRerankFooter: String {
+        switch rerank.wrappedValue {
+        case .off: return "Treffer direkt aus der Suche, ohne Nachsortierung"
+        case .rule: return "Begriffe, Wortnähe und Zahlen – ohne Zusatzspeicher"
+        case .model: return thoroughCaption
+        }
+    }
+
     private var thoroughCaption: String {
         guard let id = vm.settings.rerankerModelID, let model = ModelCatalog.model(id: id) else {
             return "Nemotron-Rerank liest Frage und Abschnitt gemeinsam"
@@ -82,8 +90,8 @@ struct SearchPage: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
 
-            FlowGroup("Nachsortierung", grouped: false) {
-                FlowChoiceCards(selection: rerank, choices: [
+            FlowGroup("Nachsortierung", footer: activeRerankFooter) {
+                FlowModeStrip(selection: rerank, choices: [
                     FlowChoice(.off, "Schnell", caption: "Treffer direkt aus der Suche, ohne Nachsortierung", symbol: "hare"),
                     FlowChoice(.rule, "Wortregel", caption: "Begriffe, Wortnähe und Zahlen – ohne Zusatzspeicher", symbol: "text.word.spacing"),
                     FlowChoice(.model, "Gründlich", caption: thoroughCaption, symbol: "scope"),
@@ -273,7 +281,7 @@ struct SearchPage: View {
         }()
         let statusNote: String = {
             if isReady { return "Bereit".flowLocalized }
-            return engine == .connected ? "Graph/Baum unten aufbauen".flowLocalized : "Index unten aufbauen".flowLocalized
+            return engine == .connected ? "Indizes unten aufbauen".flowLocalized : "Index unten aufbauen".flowLocalized
         }()
 
         Button {
@@ -282,19 +290,16 @@ struct SearchPage: View {
             }
         } label: {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .center, spacing: 8) {
-                    Image(systemName: engine.symbol)
-                        .flowFont(size: 13.5, weight: .semibold)
-                        .foregroundStyle(selected ? Color.white : theme.accentText)
-                        .frame(width: 28 * theme.textScale, height: 28 * theme.textScale)
-                        .background(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.14)),
-                                    in: .rect(cornerRadius: 8, style: .continuous))
-                    Text(flow: engine.displayName)
-                        .flowFont(.callout, weight: .semibold)
-                        .foregroundStyle(.primary)
-                        .lineLimit(1)
-                    Spacer(minLength: 4)
-                    Badge(text: engine.recommendationBadge, style: selected || engine == .hybrid ? .accent : .neutral)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: 8) {
+                        ragEngineHeaderIconAndTitle(engine, selected: selected)
+                        Spacer(minLength: 4)
+                        Badge(text: engine.recommendationBadge, style: selected || engine == .hybrid ? .accent : .neutral)
+                    }
+                    VStack(alignment: .leading, spacing: 6) {
+                        ragEngineHeaderIconAndTitle(engine, selected: selected)
+                        Badge(text: engine.recommendationBadge, style: selected || engine == .hybrid ? .accent : .neutral)
+                    }
                 }
 
                 Text(flow: engine.subtitle)
@@ -337,6 +342,7 @@ struct SearchPage: View {
                                 .flowFont(.caption2, weight: .medium)
                                 .foregroundStyle(isReady ? Theme.success : Theme.warning)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.82)
                         }
                     }
 
@@ -375,6 +381,22 @@ struct SearchPage: View {
         .flowCard(highlighted: selected)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func ragEngineHeaderIconAndTitle(_ engine: RAGStoreEngineKind, selected: Bool) -> some View {
+        HStack(alignment: .center, spacing: 8) {
+            Image(systemName: engine.symbol)
+                .flowFont(size: 13.5, weight: .semibold)
+                .foregroundStyle(selected ? Color.white : theme.accentText)
+                .frame(width: 28 * theme.textScale, height: 28 * theme.textScale)
+                .background(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.14)),
+                            in: .rect(cornerRadius: 8, style: .continuous))
+            Text(flow: engine.displayName)
+                .flowFont(.callout, weight: .semibold)
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+        }
     }
 
     @ViewBuilder

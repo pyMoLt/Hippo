@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION=2.0.0
+VERSION=2.0.1
 # Folder for intermediate files; an absolute path ends up in messages of the packages, so releases use a neutral one.
 DERIVED="${HIPPO_DERIVED_DATA:-$PWD/.build-xcode}"
 

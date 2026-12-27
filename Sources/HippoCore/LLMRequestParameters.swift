@@ -96,7 +96,7 @@ public struct LLMRequestParameters: Equatable, Sendable {
     }
 
     /// Body of a chat request with these parameters and nothing hidden besides.
-    public func payload(model: String, messages: [[String: Any]], stream: Bool, preset: LLMProviderPreset = .customOpenAI, keepAliveMinutes: Int? = nil) -> [String: Any] {
+    public func payload(model: String, messages: [[String: Any]], stream: Bool, preset: LLMProviderPreset = .customOpenAI, keepAliveMinutes: Int? = nil, gpuPowerLimitWatts: Int? = nil) -> [String: Any] {
         var body: [String: Any] = ["model": model, "messages": messages, "stream": stream]
         if stream { body["stream_options"] = ["include_usage": true] }
         if let temperature { body["temperature"] = temperature }
@@ -106,6 +106,10 @@ public struct LLMRequestParameters: Equatable, Sendable {
         if let maxTokens { body["max_tokens"] = maxTokens }
         // Only Ollama knows this one.
         if preset == .ollama, let keepAliveMinutes { body["keep_alive"] = "\(keepAliveMinutes)m" }
+        // oMLX supports a documented per-request GPU Watt ceiling on local Macs (MacBook & Desktop).
+        if preset == .omlx, let gpuPowerLimitWatts, gpuPowerLimitWatts >= 5 {
+            body["gpu_power_limit_w"] = min(1000, gpuPowerLimitWatts)
+        }
 
         var template: [String: Any] = [:]
         if let thinking {
@@ -135,7 +139,18 @@ extension HippoSettings {
 
     /// Body of a chat request to the server in these (routed) settings.
     func chatPayload(_ parameters: LLMRequestParameters, messages: [[String: Any]], stream: Bool) -> [String: Any] {
-        parameters.payload(model: llmSelectedModel, messages: messages, stream: stream, preset: llmProviderPreset,
-                           keepAliveMinutes: autoUnloadEndpointModelOnIdle ? max(1, endpointIdleUnloadMinutes) : nil)
+        let omlxPowerLimit: Int? = {
+            guard llmProviderPreset == .omlx else { return nil }
+            let cap = HippoLLMService.wattCap(for: self)
+            return cap >= 5 ? cap : nil
+        }()
+        return parameters.payload(
+            model: llmSelectedModel,
+            messages: messages,
+            stream: stream,
+            preset: llmProviderPreset,
+            keepAliveMinutes: autoUnloadEndpointModelOnIdle ? max(1, endpointIdleUnloadMinutes) : nil,
+            gpuPowerLimitWatts: omlxPowerLimit
+        )
     }
 }

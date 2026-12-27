@@ -17,7 +17,14 @@ struct GeneralPage: View {
         let active = vm.activeInterfaceLanguageCode.hasPrefix("en") ? "en" : "de"
         switch vm.settings.interfaceLanguage {
         case .system:
-            let system = (Locale.preferredLanguages.first ?? "de").hasPrefix("en") ? "en" : "de"
+            let globalLangs = CFPreferencesCopyValue(
+                "AppleLanguages" as CFString,
+                kCFPreferencesAnyApplication,
+                kCFPreferencesCurrentUser,
+                kCFPreferencesAnyHost
+            ) as? [String]
+            let first = globalLangs?.first ?? Locale.preferredLanguages.first ?? "de"
+            let system = first.hasPrefix("en") ? "en" : "de"
             return system != active
         case .german: return active != "de"
         case .english: return active != "en"

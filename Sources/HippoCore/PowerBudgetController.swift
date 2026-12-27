@@ -334,6 +334,26 @@ public final class PowerBudgetController: @unchecked Sendable {
         return base
     }
 
+    /// Deterministic duty-cycle cooldown for Desktop Macs without battery power telemetry.
+    /// Thermal safety pauses always apply on top.
+    public static func desktopPauseSeconds(
+        afterWork workSeconds: Double,
+        budget: DesktopLoadBudget,
+        telemetry: SystemPowerTelemetry,
+        isRemoteServer: Bool
+    ) -> Double {
+        guard !isRemoteServer else { return 0 }
+        let thermalPause = recommendedPauseSeconds(
+            afterWork: workSeconds,
+            telemetry: telemetry,
+            baselineSystemWatts: nil,
+            batteryCapWatts: 0,
+            acCapWatts: 0,
+            isRemoteServer: false
+        )
+        return max(thermalPause, budget.pauseSeconds(afterWork: workSeconds))
+    }
+
     /// Computes live recommended pause for the current Mac state and settings.
     public func recommendedPause(
         afterWorkSeconds workSeconds: Double,
@@ -343,7 +363,8 @@ public final class PowerBudgetController: @unchecked Sendable {
         let telemetry = currentTelemetry()
         let base = lock.withLock { baselineSystemWatts }
         let cap = Self.activeWattCap(onBattery: telemetry.isOnBattery, settings: settings)
-        // Heat is judged as before; the watt cap by the learned full power. Without a battery there are no readings.
+        // Heat is judged via thermal state; MacBooks use learned full-power Watt control while
+        // Desktop Macs without battery telemetry fall back to the optional Desktop duty-cycle budget.
         var pause = Self.recommendedPauseSeconds(
             afterWork: workSeconds,
             telemetry: telemetry,
@@ -352,14 +373,27 @@ public final class PowerBudgetController: @unchecked Sendable {
             acCapWatts: 0,
             isRemoteServer: isRemoteServer
         )
-        if !isRemoteServer, cap > 0, telemetry.systemLoadWatts != nil {
-            pause = max(pause, Self.pause(afterWork: workSeconds, fullPowerWatts: learnedFullPower(afterWork: workSeconds, baseline: base), capWatts: cap))
+        var usedDesktopBudget = false
+        if !isRemoteServer {
+            if cap > 0, telemetry.systemLoadWatts != nil {
+                pause = max(pause, Self.pause(afterWork: workSeconds, fullPowerWatts: learnedFullPower(afterWork: workSeconds, baseline: base), capWatts: cap))
+            } else if telemetry.systemLoadWatts == nil, settings.desktopLoadBudget != .full {
+                let desktopPause = settings.desktopLoadBudget.pauseSeconds(afterWork: workSeconds)
+                if desktopPause > pause {
+                    pause = desktopPause
+                    usedDesktopBudget = true
+                }
+            }
         }
         lock.withLock {
             if telemetry.vmPressureLevel >= 2 {
                 lastThrottleNotice = "RAM-Bremse aktiv"
             } else if pause > 0.05 {
-                lastThrottleNotice = cap > 0 ? "Watt-Limit \(cap) W aktiv" : "Thermik-Drosselung"
+                if usedDesktopBudget {
+                    lastThrottleNotice = "Desktop-Limit \(settings.desktopLoadBudget.dutyCyclePercent) % aktiv"
+                } else {
+                    lastThrottleNotice = cap > 0 ? "Watt-Limit \(cap) W aktiv" : "Thermik-Drosselung"
+                }
             } else {
                 lastThrottleNotice = nil
             }
@@ -413,6 +447,9 @@ public final class PowerBudgetController: @unchecked Sendable {
     /// Reads `AppleSmartBattery` → `PowerTelemetryData` (`SystemLoad` & `BatteryPower`, mW → W).
     /// Returns `(nil, nil)` cleanly on Desktop Macs without a battery service.
     public static func readBatteryPowerTelemetry() -> (systemLoadWatts: Double?, batteryPowerWatts: Double?) {
+        if ProcessInfo.processInfo.environment["HIPPO_FAKE_DESKTOP"] == "1" {
+            return (nil, nil)
+        }
         let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"))
         guard service != 0 else { return (nil, nil) }
         defer { IOObjectRelease(service) }

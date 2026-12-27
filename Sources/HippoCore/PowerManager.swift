@@ -60,20 +60,47 @@ public struct EffectiveEnergyProfile: Equatable, Sendable {
         cores: Int = ProcessInfo.processInfo.activeProcessorCount,
         settings: HippoSettings? = nil
     ) -> EffectiveEnergyProfile {
-        var base: EffectiveEnergyProfile
+        let host = HippoHardwareProfile.current
+        let hardware: HippoHardwareProfile
+        if cores == host.totalCores {
+            hardware = host
+        } else {
+            hardware = HippoHardwareProfile(
+                chipName: host.chipName,
+                physicalMemoryGB: host.physicalMemoryGB,
+                coreTiers: host.coreTiers,
+                totalCores: max(1, cores),
+                isDesktop: host.isDesktop
+            )
+        }
+        return forTier(tier, hardware: hardware, settings: settings)
+    }
+
+    /// Computes hardware- and RAM-scaled runtime parameters for a concrete Apple Silicon profile.
+    public static func forTier(
+        _ tier: Tier,
+        hardware: HippoHardwareProfile,
+        settings: HippoSettings? = nil
+    ) -> EffectiveEnergyProfile {
+        let tierSetting = settings?.hardwareMemoryTier ?? .auto
+        let memClass = hardware.resolvedMemoryClass(for: tierSetting)
+        let isAutoTier = (tierSetting == .auto)
+        let cores = max(1, hardware.totalCores)
+
+        let base: EffectiveEnergyProfile
         switch tier {
         case .saver:
             base = EffectiveEnergyProfile(
                 tier: .saver,
                 renderWorkers: 1,
                 workerQoS: .background,
-                embedBatchChunks: 12,
-                llamaContextTokens: 512,
+                embedBatchChunks: hardware.recommendedEmbedBatchChunks(tier: .saver, memoryClass: memClass),
+                llamaContextTokens: hardware.recommendedLlamaContextTokens(tier: .saver, memoryClass: memClass),
                 llamaMaxSequences: 8,
-                llamaThreads: min(2, max(1, cores)),
+                llamaThreads: hardware.recommendedLlamaThreads(tier: .saver),
                 rerankerBatchTokens: 2048,
                 rerankerMaxSequences: 4,
-                mlxCacheLimitBytes: 64 * 1024 * 1024,
+                mlxCacheLimitBytes: hardware.recommendedMLXCacheMB(tier: .saver, memoryClass: memClass) * 1024 * 1024,
                 mlxBatchSize: 4,
                 prefetchNextDocument: false,
                 preferANEForIndexing: true,
@@ -86,18 +113,17 @@ public struct EffectiveEnergyProfile: Equatable, Sendable {
                 audioIdleTimeoutSeconds: 45
             )
         case .balanced:
-            let half = max(2, min(4, cores / 2))
             base = EffectiveEnergyProfile(
                 tier: .balanced,
-                renderWorkers: half,
+                renderWorkers: hardware.balancedRenderWorkers(memoryClass: memClass),
                 workerQoS: .default,
-                embedBatchChunks: 32,
-                llamaContextTokens: 1024,
+                embedBatchChunks: hardware.recommendedEmbedBatchChunks(tier: .balanced, memoryClass: memClass),
+                llamaContextTokens: hardware.recommendedLlamaContextTokens(tier: .balanced, memoryClass: memClass),
                 llamaMaxSequences: 16,
-                llamaThreads: max(4, min(6, cores / 2)),
+                llamaThreads: hardware.recommendedLlamaThreads(tier: .balanced),
                 rerankerBatchTokens: 4096,
                 rerankerMaxSequences: 8,
-                mlxCacheLimitBytes: 192 * 1024 * 1024,
+                mlxCacheLimitBytes: hardware.recommendedMLXCacheMB(tier: .balanced, memoryClass: memClass) * 1024 * 1024,
                 mlxBatchSize: 8,
                 prefetchNextDocument: false,
                 preferANEForIndexing: false,
@@ -110,24 +136,27 @@ public struct EffectiveEnergyProfile: Equatable, Sendable {
                 audioIdleTimeoutSeconds: 90
             )
         case .maximum:
+            let recommendedDual = hardware.recommendedDualGPUAndANE(memoryClass: memClass)
+            let dualEnabled = recommendedDual && (settings?.allowDualGPUAndANEInMaxMode ?? true)
+            let maxContext = hardware.recommendedLlamaContextTokens(tier: .maximum, memoryClass: memClass)
             base = EffectiveEnergyProfile(
                 tier: .maximum,
-                renderWorkers: min(14, max(4, cores)),
+                renderWorkers: hardware.maxSafeRenderWorkers(memoryClass: memClass),
                 workerQoS: .userInitiated,
-                embedBatchChunks: 96,
-                llamaContextTokens: 2048,
-                llamaMaxSequences: 32,
-                llamaThreads: max(6, min(12, cores)),
+                embedBatchChunks: hardware.recommendedEmbedBatchChunks(tier: .maximum, memoryClass: memClass),
+                llamaContextTokens: maxContext,
+                llamaMaxSequences: max(16, min(32, maxContext / 64)),
+                llamaThreads: hardware.recommendedLlamaThreads(tier: .maximum),
                 rerankerBatchTokens: 8192,
                 rerankerMaxSequences: 16,
-                mlxCacheLimitBytes: 512 * 1024 * 1024,
-                mlxBatchSize: 16,
-                prefetchNextDocument: true,
+                mlxCacheLimitBytes: hardware.recommendedMLXCacheMB(tier: .maximum, memoryClass: memClass) * 1024 * 1024,
+                mlxBatchSize: memClass == .gb16 ? 12 : 16,
+                prefetchNextDocument: hardware.recommendedPrefetchNextDocument(memoryClass: memClass, isAutoTier: isAutoTier),
                 preferANEForIndexing: false,
-                coreMLConcurrency: 4,
-                maxConcurrentASRWorkers: min(3, max(2, cores / 4)),
+                coreMLConcurrency: memClass == .gb16 ? 2 : 4,
+                maxConcurrentASRWorkers: hardware.recommendedMaxASRWorkers(tier: .maximum, memoryClass: memClass),
                 maxChunkTokens: 512,
-                enableDualGPUAndANE: settings?.allowDualGPUAndANEInMaxMode ?? true,
+                enableDualGPUAndANE: dualEnabled,
                 visionIdleTimeoutSeconds: 180,
                 rerankerIdleTimeoutSeconds: 600,
                 audioIdleTimeoutSeconds: 180
@@ -157,7 +186,7 @@ public struct EffectiveEnergyProfile: Equatable, Sendable {
             coreMLConcurrency: base.coreMLConcurrency,
             maxConcurrentASRWorkers: base.maxConcurrentASRWorkers,
             maxChunkTokens: chunkLimit,
-            enableDualGPUAndANE: tier == .maximum ? s.allowDualGPUAndANEInMaxMode : false,
+            enableDualGPUAndANE: tier == .maximum ? (base.enableDualGPUAndANE && s.allowDualGPUAndANEInMaxMode) : false,
             visionIdleTimeoutSeconds: base.visionIdleTimeoutSeconds,
             rerankerIdleTimeoutSeconds: base.rerankerIdleTimeoutSeconds,
             audioIdleTimeoutSeconds: base.audioIdleTimeoutSeconds
@@ -280,13 +309,19 @@ public final class PowerManager: @unchecked Sendable {
         }
     }
 
-    private static func queryBatteryHardware() -> Bool {
-        if ProcessInfo.processInfo.environment["HIPPO_FAKE_BATTERY"] == "1" {
-            return true
-        }
-        if let debugDir = ProcessInfo.processInfo.environment["HIPPO_DEBUG_DIR"], !debugDir.isEmpty,
-           FileManager.default.fileExists(atPath: (debugDir as NSString).appendingPathComponent("fake-battery")) {
-            return true
+    /// Checks whether this Mac has an internal laptop battery (ignoring external USB UPS units).
+    /// Testable via `HIPPO_FAKE_DESKTOP=1` / `HIPPO_FAKE_BATTERY=1` or debug marker files.
+    public static func hasInternalBattery() -> Bool {
+        let env = ProcessInfo.processInfo.environment
+        if env["HIPPO_FAKE_DESKTOP"] == "1" { return false }
+        if env["HIPPO_FAKE_BATTERY"] == "1" { return true }
+        if let debugDir = env["HIPPO_DEBUG_DIR"], !debugDir.isEmpty {
+            if FileManager.default.fileExists(atPath: (debugDir as NSString).appendingPathComponent("fake-desktop")) {
+                return false
+            }
+            if FileManager.default.fileExists(atPath: (debugDir as NSString).appendingPathComponent("fake-battery")) {
+                return true
+            }
         }
         guard let snapshot = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
               let sources = IOPSCopyPowerSourcesList(snapshot)?.takeRetainedValue() as? [CFTypeRef] else {
@@ -294,8 +329,46 @@ public final class PowerManager: @unchecked Sendable {
         }
         for source in sources {
             if let desc = IOPSGetPowerSourceDescription(snapshot, source)?.takeUnretainedValue() as? [String: Any],
-               let state = desc[kIOPSPowerSourceStateKey as String] as? String {
-                if state == (kIOPSBatteryPowerValue as String) {
+               let type = desc[kIOPSTypeKey as String] as? String,
+               type == (kIOPSInternalBatteryType as String) {
+                return true
+            }
+        }
+        return false
+    }
+
+    public func isDesktopMac() -> Bool {
+        !Self.hasInternalBattery()
+    }
+
+    private static func queryBatteryHardware() -> Bool {
+        let env = ProcessInfo.processInfo.environment
+        if env["HIPPO_FAKE_DESKTOP"] == "1" {
+            return false
+        }
+        if env["HIPPO_FAKE_BATTERY"] == "1" {
+            return true
+        }
+        if let debugDir = env["HIPPO_DEBUG_DIR"], !debugDir.isEmpty {
+            if FileManager.default.fileExists(atPath: (debugDir as NSString).appendingPathComponent("fake-desktop")) {
+                return false
+            }
+            if FileManager.default.fileExists(atPath: (debugDir as NSString).appendingPathComponent("fake-battery")) {
+                return true
+            }
+        }
+        guard let snapshot = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
+              let sources = IOPSCopyPowerSourcesList(snapshot)?.takeRetainedValue() as? [CFTypeRef] else {
+            return false
+        }
+        for source in sources {
+            if let desc = IOPSGetPowerSourceDescription(snapshot, source)?.takeUnretainedValue() as? [String: Any] {
+                if let type = desc[kIOPSTypeKey as String] as? String,
+                   type != (kIOPSInternalBatteryType as String) {
+                    continue
+                }
+                if let state = desc[kIOPSPowerSourceStateKey as String] as? String,
+                   state == (kIOPSBatteryPowerValue as String) {
                     return true
                 }
             }
@@ -305,12 +378,20 @@ public final class PowerManager: @unchecked Sendable {
 
     /// Prüft, ob der Mac aktuell rein auf internem Akku läuft (ereignisbasiert gecacht, in Tests live).
     public func isOnBattery() -> Bool {
-        if ProcessInfo.processInfo.environment["HIPPO_FAKE_BATTERY"] == "1" {
+        let env = ProcessInfo.processInfo.environment
+        if env["HIPPO_FAKE_DESKTOP"] == "1" {
+            return false
+        }
+        if env["HIPPO_FAKE_BATTERY"] == "1" {
             return true
         }
-        if let debugDir = ProcessInfo.processInfo.environment["HIPPO_DEBUG_DIR"], !debugDir.isEmpty,
-           FileManager.default.fileExists(atPath: (debugDir as NSString).appendingPathComponent("fake-battery")) {
-            return true
+        if let debugDir = env["HIPPO_DEBUG_DIR"], !debugDir.isEmpty {
+            if FileManager.default.fileExists(atPath: (debugDir as NSString).appendingPathComponent("fake-desktop")) {
+                return false
+            }
+            if FileManager.default.fileExists(atPath: (debugDir as NSString).appendingPathComponent("fake-battery")) {
+                return true
+            }
         }
         let installed = lock.withLock { observerInstalled }
         if installed {

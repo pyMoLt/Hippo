@@ -117,7 +117,7 @@ public actor MLXSwiftBackend: EmbeddingBackend {
         guard FileManager.default.fileExists(atPath: textModelDir.appendingPathComponent("model.safetensors").path) else {
             throw EmbedderError.modelNotFound("Missing MLX text-q8 weights at \(textModelDir.path)")
         }
-        TextEncoder.setCacheLimit(bytes: Self.cacheLimitBytes())
+        TextEncoder.setCacheLimit(bytes: PowerManager.shared.effectiveProfile().mlxCacheLimitBytes)
         encoder = try await TextEncoder(directory: textModelDir, float32: false)
         isTextLoaded = true
         isVisionLoaded = false

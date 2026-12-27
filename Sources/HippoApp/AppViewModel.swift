@@ -471,6 +471,7 @@ public final class AppViewModel {
     public var memoryUsageMB: Double = 0
     public var isOnBattery: Bool = PowerManager.shared.isOnBattery()
     public var isLowPowerMode: Bool = PowerManager.shared.isLowPowerMode()
+    public var hasInternalBattery: Bool = PowerManager.hasInternalBattery()
     /// Sequential indexing queue shown at the bottom of the sidebar.
     let importer: ImportQueue
     public var isIndexing: Bool { importer.isRunning }
@@ -577,6 +578,7 @@ public final class AppViewModel {
                     guard let self else { return }
                     self.isOnBattery = PowerManager.shared.isOnBattery()
                     self.isLowPowerMode = PowerManager.shared.isLowPowerMode()
+                    self.hasInternalBattery = PowerManager.hasInternalBattery()
                 }
             }
         }
@@ -877,17 +879,79 @@ public final class AppViewModel {
         case .german: UserDefaults.standard.set(["de"], forKey: "AppleLanguages")
         case .english: UserDefaults.standard.set(["en"], forKey: "AppleLanguages")
         }
+        UserDefaults.standard.synchronize()
     }
 
-    /// Starts a fresh instance of the app bundle and quits this one.
-    public func relaunch() {
-        let url = Bundle.main.bundleURL
-        let config = NSWorkspace.OpenConfiguration()
-        config.createsNewApplicationInstance = true
-        shutdownAndResetOnExit()
-        NSWorkspace.shared.openApplication(at: url, configuration: config) { _, _ in
-            DispatchQueue.main.async { NSApp.terminate(nil) }
+    /// Environment keys forwarded when relaunching an isolated instance (ignored during normal app use).
+    nonisolated private static let relaunchForwardedEnvKeys = [
+        "HIPPO_HOME", "HIPPO_SOCKET", "HIPPO_DEBUG_DIR", "HIPPO_SILENT", "HIPPO_FAKE_DESKTOP", "HIPPO_FAKE_BATTERY"
+    ]
+
+    /// Builds the `/bin/sh` argument vector that waits for `pid` to exit completely before reopening `targetPath`.
+    /// Reparents to launchd and traps HUP/TERM so terminating the current app process never aborts the relaunch.
+    nonisolated public static func relaunchShellArguments(
+        pid: Int32,
+        targetPath: String,
+        environment: [String: String] = ProcessInfo.processInfo.environment
+    ) -> [String] {
+        let script = """
+        (
+          trap "" HUP TERM
+          pid="$1"
+          target="$2"
+          shift 2
+          i=0
+          while kill -0 "$pid" 2>/dev/null && [ "$i" -lt 100 ]; do
+            sleep 0.1
+            i=$((i + 1))
+          done
+          sleep 0.2
+          if [ -d "$target" ]; then
+            /usr/bin/open -n "$@" "$target"
+          else
+            "$target" >/dev/null 2>&1 &
+          fi
+        ) </dev/null >/dev/null 2>&1 &
+        """
+        var args = ["-c", script, "--", String(pid), targetPath]
+        for key in relaunchForwardedEnvKeys {
+            if let value = environment[key], !value.isEmpty {
+                args.append("--env")
+                args.append("\(key)=\(value)")
+            }
         }
+        return args
+    }
+
+    /// Starts a fresh instance of the app bundle after this process exits cleanly.
+    public func relaunch() {
+        Self.applyInterfaceLanguage(settings.interfaceLanguage)
+        HippoSettingsManager.shared.save()
+        UserDefaults.standard.synchronize()
+
+        let targetPath: String = {
+            if Bundle.main.bundleURL.pathExtension.lowercased() == "app" {
+                return Bundle.main.bundleURL.path
+            }
+            return Bundle.main.executablePath ?? Bundle.main.bundleURL.path
+        }()
+
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/bin/sh")
+        proc.arguments = Self.relaunchShellArguments(pid: getpid(), targetPath: targetPath)
+        proc.standardInput = FileHandle.nullDevice
+        proc.standardOutput = FileHandle.nullDevice
+        proc.standardError = FileHandle.nullDevice
+        do {
+            try proc.run()
+            // Wait (~5 ms) for the outer shell to finish spawning its detached background subshell before terminating.
+            proc.waitUntilExit()
+        } catch {
+            let config = NSWorkspace.OpenConfiguration()
+            config.createsNewApplicationInstance = true
+            NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: config)
+        }
+        NSApp.terminate(nil)
     }
 
     /// Language the running process actually uses for its interface.

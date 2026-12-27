@@ -91,3 +91,77 @@ public struct FlowChoiceCards<Value: Hashable>: View {
     .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
   }
 }
+
+/// Single-row horizontal pill selector for primary mode choices across Settings.
+/// Fills the card evenly when all labels fit side by side, and falls back to a
+/// smooth horizontal scroll bar on narrow windows or large text scales so labels
+/// never truncate or wrap into uneven rows.
+public struct FlowModeStrip<Value: Hashable>: View {
+  @Binding public var selection: Value
+  public let choices: [FlowChoice<Value>]
+  @Namespace private var selectionNamespace
+  @Environment(\.flowTheme) private var theme
+  @Environment(\.isEnabled) private var isEnabled
+
+  public init(selection: Binding<Value>, choices: [FlowChoice<Value>]) {
+    self._selection = selection
+    self.choices = choices
+  }
+
+  public var body: some View {
+    ViewThatFits(in: .horizontal) {
+      stripTrack(equalWidth: true)
+      ScrollView(.horizontal, showsIndicators: false) {
+        stripTrack(equalWidth: false)
+      }
+      .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+    }
+    .padding(.horizontal, 14)
+    .padding(.vertical, 10)
+    .opacity(isEnabled ? 1 : 0.5)
+  }
+
+  private func stripTrack(equalWidth: Bool) -> some View {
+    let scale = max(1, theme.textScale)
+    return HStack(spacing: 3) {
+      ForEach(choices) { choice in
+        let isSelected = (choice.value == selection)
+        Button {
+          withAnimation(theme.animation(.smooth(duration: 0.24))) {
+            selection = choice.value
+          }
+        } label: {
+          HStack(spacing: 6) {
+            Image(systemName: choice.symbol)
+              .flowFont(.callout, weight: .semibold)
+              .foregroundStyle(isSelected ? Color.white : theme.accentText)
+            Text(flow: choice.title)
+              .flowFont(.callout, weight: isSelected ? .semibold : .medium)
+              .foregroundStyle(isSelected ? Color.white : Color.primary)
+              .lineLimit(1)
+              .fixedSize(horizontal: true, vertical: false)
+          }
+          .padding(.horizontal, 12)
+          .frame(maxWidth: equalWidth ? .infinity : nil)
+          .frame(height: 34 * scale)
+          .background {
+            if isSelected {
+              Capsule()
+                .fill(theme.accent)
+                .matchedGeometryEffect(id: "flowModeStripSelection", in: selectionNamespace)
+            }
+          }
+          .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .help(choice.caption.flowLocalized)
+        .accessibilityLabel(choice.title.flowLocalized)
+        .accessibilityValue(choice.caption.flowLocalized)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+      }
+    }
+    .padding(3)
+    .background(Color.primary.opacity(0.06), in: Capsule())
+    .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
+  }
+}

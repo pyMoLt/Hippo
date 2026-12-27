@@ -2,6 +2,22 @@
 
 All notable changes to Hippo. Version 1 of the app was called CortexRAG.
 
+## 2.0.1
+
+### Added
+
+- **Apple Silicon hardware & memory profiles**: Hippo detects chip generation, exact kernel-reported core tiers (`sysctl hw.perflevelN.name`, from M1 through M6+), and unified memory (`Auto`, `16 GB`, `24 GB`, `48 GB`, `64 GB+`) to scale PDF/Vision workers, batch sizes, llama.cpp context, MLX cache limits, Dual GPU + ANE indexing, and local LLM concurrency safely, with one-click *Apply recommendations* under **Settings → Energy**.
+- **Desktop Mac support**: Mac mini, iMac, Mac Studio, and Mac Pro hide battery-only controls, show a `Desktop` status badge, and offer a sustained indexing load cap (`Full`, `Quiet 65%`, `Ultra quiet 40%`) alongside Hippo's existing MacBook Watt control.
+- **oMLX per-request GPU Watt limit**: When the local LLM Watt cap is enabled on a local oMLX endpoint, Hippo also sends oMLX's documented `gpu_power_limit_w` parameter (effective on MacBooks and Desktop Macs).
+
+### Changed
+
+- **Unified Settings mode bars**: Replaced heavy 2×2 / 3-card grids on **Energy**, **Indexing**, **Models**, and **Search → Re-ranking** with a unified, single-row horizontal pill bar (`FlowModeStrip`) that automatically scrolls horizontally when space gets tight; kept the 2×2 detail cards for **RAG Store Engine** and fixed narrow-window truncation. Added a dynamic worker picker matching the detected Mac's safe upper bound and adjusted efficiency-core wording dynamically for chips without an Efficiency tier.
+
+### Fixed
+
+- **Language-switch relaunch**: Clicking *Restart now* after changing the interface language now waits for the current process to exit cleanly before reopening Hippo in the selected language, and switching back to system language reliably offers the restart button.
+
 ## 2.0.0
 
 CortexRAG is now Hippo, and it has grown from a search app into a place to read and study.

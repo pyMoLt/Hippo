@@ -71,7 +71,7 @@ public enum SettingsPage: String, CaseIterable, Identifiable, Hashable, Sendable
         case .answers: return "llm omlx lm studio ollama openai server profil modellprofile vorlagen prompt temperatur denken reasoning länge token server-standard aufgaben erstellen parameter apple intelligence chat_template_kwargs api key schlüssel privat cloud quellenliste belege"
         case .search: return "treffer kontext gewichtung bm25 vektor relevanz abbildungen bilder teilwort rag store hybrid graph baum tree vernetzt tiefenrecherche nachsortierung reranker inhalt"
         case .indexing: return "chunk abschnitt überlappung vision abbildung ordner überwachen intervall duplikate neu indizieren dpi import office powerpoint word excel aufnahme anreicherung abschnittskontext libreoffice"
-        case .energy: return "akku netzteil turbo ausgewogen minimal max leerlauf entladen ram speicher watt wattgrenze limit strom batterie energiesparen leistung neural engine core ml tempo temperatur"
+        case .energy: return "akku netzteil desktop hardware apple silicon profil turbo ausgewogen minimal max leerlauf entladen ram speicher watt wattgrenze limit omlx dauerlast worker strom batterie energiesparen leistung neural engine core ml tempo temperatur"
         case .general: return "sprache dock menüleiste speicherort ordner schnellsuche kurzbefehl hotkey dienste shortcuts url verlauf archiv papierkorb löschen aufräumen prüfung lernen artefakte autostart anmeldeobjekt sicherung"
         case .appearance: return "dunkel hell farbe akzent glas textgröße bewegung schrift theme design animation vorschau transparenz"
         case .agents: return "cli mcp socket cursor claude agent terminal codex schnittstelle"

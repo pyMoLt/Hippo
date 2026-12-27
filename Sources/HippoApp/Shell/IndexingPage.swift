@@ -10,24 +10,40 @@ struct IndexingPage: View {
 
     private var actionWidth: CGFloat { 148 * theme.textScale }
 
+    private var imageVectorFooter: String {
+        switch vm.settings.imageVectorMode {
+        case .adaptive:
+            return "„Automatisch“ bettet bei Vorlesungsfolien die ganze Folie ein und bei Skripten oder Büchern jede Abbildung mit Umfeld und Beschriftung. Gilt für neu indizierte Dokumente."
+        case .fullPage:
+            return "Erzeugt einen Bildvektor pro ganzer Seite plus freigestellte Abbildungen. Gilt für neu indizierte Dokumente."
+        case .cropsOnly:
+            return "Bettet ausschließlich einzelne freigestellte Abbildungen mit ihrem Umfeld ein. Gilt für neu indizierte Dokumente."
+        case .disabled:
+            return "Abbildungen werden nur über ihre Bildunterschrift und den umgebenden Text gesucht (kein Bildmodell geladen). Gilt für neu indizierte Dokumente."
+        }
+    }
+
     var body: some View {
         SettingsFlowPage(page: .indexing) {
-            FlowChoiceCards(selection: $vm.settings.imageVectorMode, choices: [
-                FlowChoice(.adaptive, "Automatisch", caption: "Folien ganz, Buchabbildungen mit Umfeld", symbol: "wand.and.stars"),
-                FlowChoice(.fullPage, "Ganze Seite", caption: "Ein Bildvektor je Seite plus Ausschnitte", symbol: "doc.richtext"),
-                FlowChoice(.cropsOnly, "Ausschnitte", caption: "Nur freigestellte Abbildungen", symbol: "crop"),
-                FlowChoice(.disabled, "Nur Text", caption: "Bilder nur über Beschriftung", symbol: "text.alignleft"),
-            ])
-            FlowNote("„Automatisch“ bettet bei Vorlesungsfolien die ganze Folie ein und bei Skripten oder Büchern jede Abbildung mit Umfeld und Beschriftung. Gilt für neu indizierte Dokumente.", systemImage: "info.circle")
+            FlowGroup("Bild-Vektoren", footer: imageVectorFooter) {
+                FlowModeStrip(selection: $vm.settings.imageVectorMode, choices: [
+                    FlowChoice(.adaptive, "Automatisch", caption: "Folien ganz, Buchabbildungen mit Umfeld", symbol: "wand.and.stars"),
+                    FlowChoice(.fullPage, "Ganze Seite", caption: "Ein Bildvektor je Seite plus Ausschnitte", symbol: "doc.richtext"),
+                    FlowChoice(.cropsOnly, "Ausschnitte", caption: "Nur freigestellte Abbildungen", symbol: "crop"),
+                    FlowChoice(.disabled, "Nur Text", caption: "Bilder nur über Beschriftung", symbol: "text.alignleft"),
+                ])
+            }
 
             FlowGroup("Multimodal & Aufnahmen", footer: "KI-Bildbeschreibungen nutzen das unter Antworten für „Bildbeschreibungen“ gewählte Modell und verbessern die Stichwort- und Bildsuche. Transkripte von Vorlesungen liegen als Markdown und JSON im Hippo-Ordner.") {
                 Toggle(isOn: $vm.settings.enableAIImageDescriptions) {
                     FlowLabel("KI-Bildbeschreibungen beim Indizieren erzeugen",
                               caption: "Beschreibt Abbildungen sachlich für präzisere Suche (braucht ein Vision-Sprachmodell)")
                 }
-                Toggle(isOn: $vm.settings.transcribeOnlyOnACPower) {
-                    FlowLabel("Vorlesungsaufnahmen nur am Netzteil transkribieren",
-                              caption: "Im Energiemodus „Max“ immer aktiv; am Akku sonst in der Warteschlange")
+                if vm.hasInternalBattery {
+                    Toggle(isOn: $vm.settings.transcribeOnlyOnACPower) {
+                        FlowLabel("Vorlesungsaufnahmen nur am Netzteil transkribieren",
+                                  caption: "Im Energiemodus „Maximal“ immer aktiv; am Akku sonst in der Warteschlange")
+                    }
                 }
                 FlowRow("Transkripte-Ordner", caption: HippoPaths.transcriptsDir.path, systemImage: "waveform") {
                     Button {

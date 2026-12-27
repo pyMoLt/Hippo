@@ -222,7 +222,15 @@ struct MenuBarContent: View {
     }
 
     private var currentEnergyMode: HippoEnergyMode {
-        HippoEnergyMode.from(vm.settings) ?? .balanced
+        let raw = HippoEnergyMode.from(vm.settings) ?? vm.settings.energyMode
+        if !vm.hasInternalBattery && raw == .auto {
+            switch vm.settings.throttlingMode {
+            case .ecoSilent: return .saver
+            case .balanced: return .balanced
+            case .turbo: return .maximum
+            }
+        }
+        return raw
     }
 
     private var activePowerGuardBadge: (label: String, isCaution: Bool)? {
@@ -230,9 +238,13 @@ struct MenuBarContent: View {
         if telemetry.isUnderMemoryPressure {
             return ("RAM-Bremse".flowLocalized, true)
         }
-        let cap = vm.isOnBattery ? vm.settings.batteryWattCap : vm.settings.acWattCap
-        if cap > 0 {
-            return (String(format: "Limit %d W".flowLocalized, cap), vm.isOnBattery)
+        if vm.hasInternalBattery {
+            let cap = vm.isOnBattery ? vm.settings.batteryWattCap : vm.settings.acWattCap
+            if cap > 0 {
+                return (String(format: "Limit %d W".flowLocalized, cap), vm.isOnBattery)
+            }
+        } else if vm.settings.desktopLoadBudget != .full {
+            return (vm.settings.desktopLoadBudget.shortBadge.flowLocalized, false)
         }
         return nil
     }
@@ -617,18 +629,21 @@ struct MenuBarContent: View {
 
             // Energy mode quick selector + live power source / active Watt-cap badge
             HStack(spacing: 6) {
-                Image(systemName: vm.isOnBattery ? "battery.75percent" : "powerplug")
+                Image(systemName: !vm.hasInternalBattery ? "desktopcomputer" : (vm.isOnBattery ? "battery.75percent" : "powerplug"))
                     .font(.system(size: 11))
                     .foregroundStyle(vm.isOnBattery ? Theme.warning : .secondary)
                 Text(flow: "Energiemodus")
                     .flowFont(.caption, weight: .medium)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
                 if let badge = activePowerGuardBadge {
                     Badge(text: badge.label, style: badge.isCaution ? .caution : .neutral)
+                        .fixedSize(horizontal: true, vertical: false)
                 }
                 Spacer(minLength: 6)
                 Menu {
-                    ForEach(HippoEnergyMode.allCases) { mode in
+                    ForEach(HippoEnergyMode.availableCases(hasInternalBattery: vm.hasInternalBattery)) { mode in
                         Button {
                             var s = vm.settings
                             mode.apply(to: &s)
@@ -652,6 +667,7 @@ struct MenuBarContent: View {
                         Text(flow: currentEnergyMode.displayName)
                             .flowFont(.caption, weight: .medium)
                             .foregroundStyle(.primary)
+                            .lineLimit(1)
                         Image(systemName: "chevron.up.chevron.down")
                             .font(.system(size: 8.5, weight: .semibold))
                             .foregroundStyle(.secondary)
@@ -660,6 +676,7 @@ struct MenuBarContent: View {
                     .frame(height: 24)
                     .background(Color.primary.opacity(0.06), in: Capsule())
                     .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
+                    .fixedSize(horizontal: true, vertical: false)
                 }
                 .menuStyle(.button)
                 .buttonStyle(.plain)

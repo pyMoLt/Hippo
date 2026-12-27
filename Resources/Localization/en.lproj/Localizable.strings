@@ -84,6 +84,7 @@
 "%d Karteikarten erstellt" = "%d flashcards created";
 "%d Karten fällig · Abbildungen abdecken & Anki-Export" = "%d cards due · cover figures & Anki export";
 "%d Lückentexte aus Zahlen erstellt" = "%d number cloze cards created";
+"%d Worker" = "%d workers";
 "%d Zahlen-/Grenzwert-Karten (0 KI) erstellt" = "%d numeric/cutoff cards (0 AI) created";
 "%d Zeichen" = "%d chars";
 "%d fällig · Heute %d wiederholt" = "%d due · %d reviewed today";
@@ -152,6 +153,7 @@
 "1 Dokument insgesamt" = "1 document in total";
 "1 Fehler" = "1 mistake";
 "1 Fundstelle" = "1 passage";
+"1 Hintergrund-Worker auf Effizienzkernen, kleine Batches, minimaler Speicher" = "1 background worker on efficiency cores, small batches, minimal memory";
 "1 Hintergrund-Worker, kleine Batches, minimaler Speicher" = "1 background worker, small batches, minimal memory";
 "1 Hintergrund-Worker, minimaler RAM" = "1 background worker, minimal RAM";
 "1 Modell bereit" = "1 model ready";
@@ -186,11 +188,13 @@
 "3–5 Min. prägnante Zusammenfassung der wichtigsten Fakten" = "3–5 min concise summary of the key facts";
 "4 Mrd." = "4 B";
 "4 Worker" = "4 workers";
+"40 %" = "40%";
 "4096 Token" = "4096 tokens";
 "512 Dimensionen (MRL Schnell / 98% Qualität)" = "512 dimensions (MRL fast / 98% quality)";
 "512 Dimensionen (MRL · 98 %)" = "512 dimensions (MRL · 98%)";
 "512 Token" = "512 tokens";
 "6 Worker" = "6 workers";
+"65 %" = "65%";
 "768 Dimensionen (Voll / Maximale Genauigkeit)" = "768 dimensions (full / maximum accuracy)";
 "768 Dimensionen (Voll)" = "768 dimensions (full)";
 "8 Mrd." = "8 B";
@@ -223,6 +227,8 @@
 "Abbildungen filtern, z. B. „EKG“" = "Filter figures, e.g. “ECG”";
 "Abbildungen per Apple Vision ausschneiden" = "Extract figures with Apple Vision";
 "Abbildungen unter den Quellen gehen als Bild mit, wenn das Modell Bilder versteht (etwa Qwen 3.5/3.6). Jedes Bild kostet etwa so viel wie zwei bis drei Textabschnitte." = "Figures among the sources are sent as images when the model understands images (e.g. Qwen 3.5/3.6). Each image costs about as much as two to three passages.";
+"Abbildungen werden nur über ihre Bildunterschrift und den umgebenden Text gesucht (kein Bildmodell geladen). Gilt für neu indizierte Dokumente." = "Figures are searched through their captions and surrounding text only (no image model loaded). Applies to newly indexed documents.";
+"Abbildungen werden über ihre Beschriftung gefunden (kein Bildmodell nötig). Vorlesungsaufnahmen werden immer transkribiert und als Text durchsuchbar." = "Figures are found through their captions (no image model needed). Lecture recordings are always transcribed and searchable as text.";
 "Abbildungen über Beschriftung und Umfeld, kein Bildmodell" = "Figures through caption and context, no image model";
 "Abbildungen über Beschriftung, kein Bildmodell" = "Figures via caption only, no image model";
 "Abbrechen" = "Cancel";
@@ -270,6 +276,7 @@
 "Akku-Entladung: %.0f W" = "Battery draw: %.0f W";
 "Aktiv" = "Active";
 "Aktiv · %@" = "Active · %@";
+"Aktiv: %@ · Worker, Batches & MLX-Cache" = "Active: %@ · Workers, batches & MLX cache";
 "Aktiv: %d Abschnitte pro Durchlauf" = "Active: %d passages per pass";
 "Aktiv: %d MB Metal-Puffer" = "Active: %d MB Metal buffer";
 "Aktiv: %d Token (0 %% Überlauf bei 512)" = "Active: %d tokens (0%% overflow at 512)";
@@ -282,6 +289,7 @@
 "Aktive TTS-Engine" = "Active TTS engine";
 "Aktiven Anbieter testen" = "Test the active provider";
 "Aktiver Bereich" = "Current scope";
+"Aktives Profil" = "Active profile";
 "Aktives Profil & Fallback" = "Active profile & fallback";
 "Aktives Profil testen" = "Test active profile";
 "Aktives Server-Profil" = "Active server profile";
@@ -387,6 +395,7 @@
 "Angepinnt" = "Pinned";
 "Angepinnte Artefakte werden nie automatisch archiviert oder gelöscht." = "Pinned artifacts are never archived or deleted automatically.";
 "Angepinntes, aktive Lernpläne, FSRS-5-Karteikarten und Reader-Markierungen werden niemals automatisch archiviert oder gelöscht." = "Pinned items, active study plans, FSRS-5 flashcards and reader highlights are never archived or deleted automatically.";
+"Angewendet" = "Applied";
 "Angezeigte Treffer" = "Results shown";
 "Angezeigte Treffer: %lld" = "Results shown: %lld";
 "Anki (.apkg)" = "Anki (.apkg)";
@@ -461,6 +470,7 @@
 "Auf Akku" = "On battery";
 "Auf Akku pausiert (Minimal / Ausgewogen / Maximal wählbar) oder mit eigenem Akku-Tempo weiter indiziert. Minimal nutzt nur 1 Worker mit längeren Pausen für minimalen Akkuverbrauch." = "Pause on battery (or continue with your chosen battery speed: Minimal / Balanced / Maximum). Minimal uses a single worker with longer pauses for minimal battery drain.";
 "Auf Akku weiter:" = "Continue on battery:";
+"Auf Desktop-Macs ohne Akku-Telemetrie begrenzt Hippo die Dauerlast beim Indizieren über kurze Pausen. Für lokale Sprachmodelle (inkl. oMLX-GPU-Wattlimit) gibt es unter „Erweitert“ eine eigene Einstellung." = "On Desktop Macs without battery telemetry, Hippo caps sustained indexing load with short pauses. Local language models (including oMLX's GPU Watt limit) have their own setting under “Advanced”.";
 "Auf Klick" = "On click";
 "Auf Seitenbreite einpassen (oder per Trackpad zoomen)" = "Fit page width (or pinch to zoom on trackpad)";
 "Auf Standard zurücksetzen" = "Reset to defaults";
@@ -597,9 +607,11 @@
 "Bernstein" = "Amber";
 "Beschreibt Abbildungen sachlich für präzisere Suche (braucht ein Vision-Sprachmodell)" = "Describes figures factually for sharper search (needs a vision LLM)";
 "Beste Treffergenauigkeit im Test · ~0,4 s pro Suche · ~680 MB RAM · Deutsch & Englisch" = "Best accuracy in our test · ~0.4 s per search · ~680 MB RAM · German & English";
+"Bestimme das Leistungsprofil für Indizierung sowie Systemfunktionen wie die globale Schnellsuche." = "Choose the performance profile for indexing as well as system features like global quick search.";
 "Bestimme das Leistungsprofil für Indizierung und Akku-Betrieb sowie Systemfunktionen wie die globale Schnellsuche." = "Choose your performance profile for indexing and battery life, plus system features like global quick search.";
 "Bestimmt Stil und Struktur aller KI-Antworten in Hippo. Die Quellennummern [1], [2] bleiben immer anklickbar." = "Controls style and structure of all AI answers in Hippo. Source citations [1], [2] always stay clickable.";
 "Betrieb" = "Power & Apps";
+"Bettet ausschließlich einzelne freigestellte Abbildungen mit ihrem Umfeld ein. Gilt für neu indizierte Dokumente." = "Embeds only individually cropped figures with their surrounding context. Applies to newly indexed documents.";
 "Bewegung" = "Motion";
 "Bewertungskopf (MLP) wird mit der Reranker-Phase eingebaut." = "The scoring head (MLP) is added with the re-ranking phase.";
 "Bibliothek" = "Library";
@@ -713,6 +725,7 @@
 "Datenbank-Fehler: %@" = "Database error: %@";
 "Datum" = "Date";
 "Dauer der Suche" = "Search duration";
+"Dauerlast beim Indizieren" = "Sustained indexing load";
 "Dazu in anderen Dokumenten" = "Related in other documents";
 "Dazu in diesem Dokument" = "Related in this document";
 "Dazu steht weder in den gefundenen Stellen dieses Dokuments noch in deiner Bibliothek etwas." = "Neither the passages found in this document nor your library say anything about it.";
@@ -744,6 +757,8 @@
 "Der neue Speicherort wird nach einem Neustart von Hippo verwendet." = "Hippo uses the new location after a restart.";
 "Der neue Speicherort wird nach einem Neustart von Hippo verwendet. Vorhandene Daten werden nicht verschoben." = "The new location is used after restarting Hippo. Existing data is not moved.";
 "Der weiche Farbverlauf hinter dem Fenster." = "The soft colour wash behind the window.";
+"Desktop" = "Desktop";
+"Desktop-Limit %d %% aktiv" = "Desktop limit %d%% active";
 "Details anzeigen" = "Show details";
 "Deutsch" = "Deutsch";
 "Deutsch & Englisch gemischt" = "German & English mixed";
@@ -899,6 +914,7 @@
 "EmbeddingGemma 2 erfolgreich eingerichtet!" = "EmbeddingGemma 2 is set up!";
 "EmbeddingGemma 2 – ein Modell für Text und Bilder" = "EmbeddingGemma 2 – one model for text and images";
 "EmbeddingGemma 2 – schnell, sparsam, frei nutzbar (Text, Bild, Audio)" = "EmbeddingGemma 2 – fast, light, free to use (text, image, audio)";
+"Empfehlungen anwenden" = "Apply recommendations";
 "Empfohlen" = "Recommended";
 "Empfohlen für „Gründlich“" = "Recommended for “Thorough”";
 "Empfohlen: 15 W – verlängert die Akkulaufzeit unterwegs spürbar" = "Recommended: 15 W — noticeably extends battery life on the go";
@@ -952,6 +968,8 @@
 "Ergebnis · %@" = "Result · %@";
 "Ergebnisse" = "Results";
 "Ergänzte Prüfungsfakten" = "More facts for the exam";
+"Erkannter Mac" = "Detected Mac";
+"Erkennt Chip, Kern-Architektur und Unified Memory automatisch. Macs mit mehr als 64 GB nutzen das 64-GB+-Profil." = "Automatically detects chip, core architecture, and unified memory. Macs with more than 64 GB use the 64 GB+ profile.";
 "Erkläre die Fachbegriffe dieser Stelle" = "Explain the technical terms of this passage";
 "Erkläre diese Seite einfach" = "Explain this page simply";
 "Erkläre diese Stelle verständlich." = "Explain this passage clearly.";
@@ -979,6 +997,7 @@
 "Erstsuche" = "Initial search";
 "Erweitert" = "Advanced";
 "Erzeugen" = "Generate";
+"Erzeugt einen Bildvektor pro ganzer Seite plus freigestellte Abbildungen. Gilt für neu indizierte Dokumente." = "Creates one image vector per full page plus cropped figures. Applies to newly indexed documents.";
 "Etwa %@ zusätzlich, wenige Sekunden" = "About %@ extra, a few seconds";
 "Experimenteller Core-AI-Anbieter auf der Apple Neural Engine (macOS 27+). Läuft vollständig lokal ohne externen Server und liest Textquellen." = "Experimental Core AI provider on Apple Neural Engine (macOS 27+). Runs completely locally without an external server and reads text sources.";
 "Export fehlgeschlagen: %@" = "Export failed: %@";
@@ -1168,6 +1187,7 @@
 "Gibt Unified Memory nach längerer Pause im Server wieder frei" = "Frees Unified Memory on the server after inactivity";
 "Gilt bei MRL-Modellen für Suche und Index" = "Applies to search and index on MRL-capable models";
 "Gilt für Lernblätter, Folien, Infografik, Quiz, Fälle, Karten, Mindmap, Podcast und Lernplan. „Server-Standard“ heißt: Hippo schickt nichts mit, es gilt die Einstellung deines Modellservers." = "Applies to study sheets, slides, infographic, quizzes, cases, cards, mind map, podcast and study plan. “Server default” means: Hippo sends nothing and the setting of your model server applies.";
+"Gilt für Modelle auf diesem Mac (oMLX, LM Studio, Ollama, Core AI), nicht für Server im Netz. Hippo stellt Anfragen dann nacheinander mit Pausen; bei lokalem oMLX wird zusätzlich das offizielle GPU-Wattlimit je Anfrage übergeben (wirkt auch auf Desktop-Macs)." = "Applies to models on this Mac (oMLX, LM Studio, Ollama, Core AI), not remote servers. Hippo spaces out requests with pauses; for local oMLX, it also passes the documented per-request GPU Watt limit (also works on Desktop Macs).";
 "Gilt für Modelle auf diesem Mac (oMLX, LM Studio, Ollama, Core AI), nicht für Server im Netz. Hippo stellt Anfragen dann nacheinander und macht dazwischen Pausen, bis der Durchschnitt stimmt. Eine einzelne Antwort läuft in einem Stück; lange Aufgaben wie Lernblätter dauern entsprechend länger." = "Applies to models on this Mac (oMLX, LM Studio, Ollama, Core AI), not to servers on the network. Hippo then sends requests one after the other with pauses in between until the average is right. A single answer runs in one piece; long tasks such as study sheets take correspondingly longer.";
 "Gilt für neu indizierte Dokumente. Audio (Vorlesungsaufnahmen) folgt mit der Multimodal-Phase." = "Applies to newly indexed documents. Audio (lecture recordings) follows with the multimodal phase.";
 "Gilt für neu indizierte Dokumente. Bestehende Dokumente über „Neu indizieren“ aktualisieren." = "Applies to newly indexed documents. Update existing ones with “Re-index”.";
@@ -1221,6 +1241,7 @@
 "HF-Token bereit" = "HF token ready";
 "HF-Token nötig" = "HF token required";
 "HTTP %@ für %@" = "HTTP %@ for %@";
+"Hardware & RAM-Profil" = "Hardware & Memory Profile";
 "Heiß" = "Hot";
 "Hell" = "Light";
 "Hell oder dunkel, Textgröße, Akzentfarbe, Glas, Bewegung und Nachfragen" = "Light or dark, text size, accent colour, glass, motion and follow-up questions";
@@ -1278,9 +1299,11 @@
 "Ideal ab 8B lokal & lange Lehrbücher" = "Ideal from 8B local & long textbooks";
 "Ideal für 14B–70B & API-Modelle" = "Ideal for 14B–70B & API models";
 "Ideal für kleine lokale Modelle (4B–14B)" = "Ideal for small local models (4B–14B)";
+"Im 16-GB-/Base-Profil zum RAM-Schutz automatisch deaktiviert" = "Automatically disabled in the 16 GB / Base profile to protect memory";
 "Im Dokument suchen" = "Search in document";
 "Im Dokument suchen …" = "Find in document …";
 "Im EPUB „%@“ wurde kein Text gefunden." = "No text was found in the EPUB “%@”.";
+"Im Energiemodus „Maximal“ immer aktiv; am Akku sonst in der Warteschlange" = "Always active in Maximum energy mode; queued on battery otherwise";
 "Im Energiemodus „Max“ immer aktiv; am Akku sonst in der Warteschlange" = "Always active in Max energy mode; queued on battery otherwise";
 "Im Finder zeigen" = "Reveal in Finder";
 "Im Labor der genaueste Reranker; langsamer, frei nutzbar." = "The most accurate re-ranker in the lab; slower, free to use.";
@@ -1352,6 +1375,7 @@
 "Indigo" = "Indigo";
 "Indizes" = "Indexes";
 "Indizes & Kontext" = "Indexes & Context";
+"Indizes unten aufbauen" = "Build indexes below";
 "Indiziere %d von %d" = "Indexing %d of %d";
 "Indizieren" = "Index";
 "Indiziert" = "Indexed";
@@ -1580,9 +1604,11 @@
 "Lege ein Prüfungsdatum für dein Fach fest, um deinen täglichen Fortschritt zu verfolgen" = "Set an exam date for your subject to track daily readiness";
 "Leicht" = "Easy";
 "Leise" = "Quiet";
+"Leise (65 %)" = "Quiet (65%)";
 "Leise und akkuschonend, GPU etwa zu ⅔ genutzt" = "Quiet and battery-friendly, GPU about ⅔ busy";
 "Leistung" = "Performance";
 "Leistung über dem Ruheverbrauch des Mac" = "Power above what the Mac uses at rest";
+"Leistungsbegrenzung" = "Load limit";
 "Leitlinie" = "Guideline";
 "Lernblatt" = "Study sheet";
 "Lernblätter & Abgleich" = "Study sheets & diff";
@@ -1693,6 +1719,8 @@
 "Max. Token pro Abschnitt" = "Max tokens per chunk";
 "Maximal" = "Maximum";
 "Maximal nutzt alle Kerne, 2048-Token-Batches mit Flash Attention und Vorab-Aufbereitung des nächsten Dokuments. Ausgewogen halbiert Worker und Batch-Größe, Energiesparen nutzt 1 Hintergrund-Worker auf Effizienzkernen." = "Maximum uses all cores, 2048-token batches with Flash Attention and next-document prefetching. Balanced halves workers and batch size; Power Saver uses 1 background worker on efficiency cores.";
+"Maximal nutzt alle Kerne, große Batches mit Flash Attention und Vorab-Aufbereitung des nächsten Dokuments. Ausgewogen halbiert Worker und Batch-Größe, Energiesparen nutzt 1 Hintergrund-Worker auf Effizienzkernen." = "Maximum uses all cores, large batches with Flash Attention, and next-document prefetching. Balanced halves workers and batch size; Power Saver uses 1 background worker on efficiency cores.";
+"Maximal nutzt alle Kerne, große Batches mit Flash Attention und Vorab-Aufbereitung des nächsten Dokuments. Ausgewogen halbiert Worker und Batch-Größe, Energiesparen nutzt 1 Hintergrund-Worker mit niedriger Priorität." = "Maximum uses all cores, large batches with Flash Attention, and next-document prefetching. Balanced halves workers and batch size; Power Saver uses 1 background worker at low priority.";
 "Maximale Genauigkeit (im Labor die beste), aber langsam beim Indizieren – für den Max-Modus." = "Maximum accuracy (best in the lab) but slow to index – for Max mode.";
 "Maximale Länge" = "Maximum length";
 "Mean (Standard)" = "Mean (default)";
@@ -1738,6 +1766,7 @@
 "Mittelgroßes Textmodell, frei nutzbar." = "Medium-sized text model, free to use.";
 "Mittlere Batches & GPU-Last" = "Medium batches & GPU load";
 "Mittlere Batches, ausgeglichene GPU" = "Medium batches, balanced GPU";
+"Mittlere Worker- & Batch-Größe, ausgewogene GPU-Last" = "Medium worker & batch size, balanced GPU load";
 "Mittleres Microsoft-Textmodell (laut Hersteller sehr stark)." = "Medium Microsoft text model (very strong according to the vendor).";
 "Modalität" = "Modality";
 "Modell" = "Model";
@@ -1815,6 +1844,7 @@
 "Netzteil" = "AC Power";
 "Netzteil: Maximal · Akku: Ausgewogen · Stromsparmodus: Sparsam" = "AC: Maximum · Battery: Balanced · Low Power Mode: Power Saver";
 "Netzteil: Maximal · Akku: Sparsam" = "AC: Maximum · Battery: Eco";
+"Netzteil: Maximal · Akku: Sparsam · Stromsparmodus: Sparsam" = "Power adapter: Maximum · Battery: Power Saver · Low Power Mode: Power Saver";
 "Netzwerk" = "Network";
 "Neu" = "New";
 "Neu & Bild-Abdeckung" = "New & Occlusion";
@@ -1936,6 +1966,7 @@
 "Ollama-Entladen fehlgeschlagen: %@" = "Unloading from Ollama failed: %@";
 "OpenAI-kompatibel (eigener Server)" = "OpenAI-compatible (own server)";
 "Optimierte Einstellungen laden" = "Load optimized settings";
+"Optional für besonders leisen, kühlen Dauerbetrieb auf Desktop-Macs" = "Optional for quiet, cool continuous operation on Desktop Macs";
 "Optional für leisen, kühlen Dauerbetrieb" = "Optional for quiet, cool sustained workloads";
 "Optional – wird nur für geschützte (gated) Modelle wie Phonon 40M Deutsch benötigt. Verschlüsselt gespeichert und nur auf diesem Mac lesbar." = "Optional — only needed for gated models such as Phonon 40M German. Stored encrypted and readable only on this Mac.";
 "Optional: Schwerpunkt, z. B. M2-Prüfungsfallen, Nebenwirkungen, Stichpunkte …" = "Optional: emphasis, e.g. exam pitfalls, side effects, bullet points …";
@@ -1997,6 +2028,7 @@
 "Passende Folie erneut suchen" = "Search the matching slide again";
 "Passende Folie wird gesucht …" = "Looking for the matching slide …";
 "Passende PDF-Folie zum aktuellen Transkript-Abschnitt nebeneinander anzeigen" = "Show the matching PDF slide beside the active transcript segment";
+"Passt sich automatisch an den macOS-Stromsparmodus an" = "Automatically adapts to macOS Low Power Mode";
 "Pause" = "Pause";
 "Pausieren" = "Pause";
 "Pausiert" = "Paused";
@@ -2113,12 +2145,14 @@
 "RAM normal" = "Memory OK";
 "RAM-Bremse" = "RAM guard";
 "RAM-Druck" = "Memory pressure";
+"RAM-Profil" = "Memory profile";
 "RAPTOR Themen-Summaries (KI)" = "RAPTOR topic summaries (AI)";
 "Randnotiz speichern" = "Save margin note";
 "Rang" = "Rank";
 "Rank (/rerank – BGE / Qwen3)" = "Rank (/rerank – BGE / Qwen3)";
 "Reader" = "Reader";
 "Reader-Erklärung" = "Reader explanation";
+"Reagiert ereignisbasiert ohne Hintergrund-Polling auf den macOS-Stromsparmodus, Thermik und RAM-Druck." = "Responds event-driven with zero background polling to macOS Low Power Mode, thermals, and memory pressure.";
 "Reagiert sofort auf neue Dateien (FSEvents) und prüft zusätzlich regelmäßig" = "Reacts immediately to new files (FSEvents) and also runs periodic checks";
 "Reasoning-Modell: optimal mit aktivem Gedankengang und Temperatur 0,6." = "Reasoning model: best with thinking enabled and temperature 0.6.";
 "Recherche-Schritte (%ld)" = "Research steps (%ld)";
@@ -2215,6 +2249,7 @@
 "Sehr beliebte englische Studio-Stimmen (Heart, Bella, Michael, Emma, George) über Core ML ANE v3 ohne GPU-Last." = "Popular English studio voices (Heart, Bella, Michael, Emma, George) via Core ML ANE v3 with zero GPU load.";
 "Sehr genau, frei nutzbar, für Text, Bild und Video. Groß und langsam." = "Very accurate, free to use, for text, images and video. Large and slow.";
 "Sehr gut · ~0,9 s pro Suche · ~1,1 GB RAM · mehrsprachig" = "Very good · ~0.9 s per search · ~1.1 GB RAM · multilingual";
+"Sehr leise (40 %)" = "Ultra quiet (40%)";
 "Sehr robust bei Fachbegriffen und gemischten Sprachen (3,64 % DE WER, Wort-Zeitstempel); läuft lokal über MLX." = "Very robust on technical terminology and mixed languages (3.64% DE WER, word timestamps); runs locally via MLX.";
 "Sehr robust bei Fachbegriffen und gemischten Sprachen, mit Wort-Zeitstempeln; läuft lokal über MLX." = "Very robust on technical terms and mixed languages, with word timestamps; runs locally on MLX.";
 "Sehr schnell" = "Very fast";
@@ -2311,6 +2346,7 @@
 "Standard (Text-Encoder bleibt für ~10ms Antwortzeit geladen)" = "Standard (text encoder stays loaded for ~10 ms responses)";
 "Standard verwenden" = "Use default";
 "Standard wählt je Modus automatisch die im Labor schnellste bzw. sparsamste Engine (Core ML/ANE für Anfragen & Energiesparen, llama.cpp/Dual GPU+ANE für Indizierung). Nur bei Bedarf umstellen." = "Default automatically picks the fastest/most efficient engine per mode (Core ML/ANE for queries & power saver, llama.cpp/Dual GPU+ANE for indexing). Only change if needed.";
+"Standard übernimmt automatisch die Idealwerte des aktiven Energie- und RAM-Profils. Eigene Werte überschreiben Batches, Kontextlänge, MLX-Cache oder Worker-Anzahl." = "Default automatically applies the optimal values for the active energy and memory profile. Custom values override batches, context length, MLX cache, or worker count.";
 "Standard übernimmt automatisch die gemessenen Idealwerte des aktiven Energiemodus. Eigene Werte überschreiben Batches, Kontextlänge, MLX-Cache oder Worker-Anzahl." = "Default automatically applies the measured optimal values for the active energy mode. Custom values override batches, context length, MLX cache, or worker count.";
 "Standard-Empfehlung für 2-Sprecher-Lernpodcasts: DE & EN, 10 Stimmen (M1–M5, F1–F5), extrem schnell & akkuschonend auf der Apple Neural Engine (0 % GPU-Last)." = "Default recommendation for 2-speaker study podcasts: DE & EN, 10 voices (M1–M5, F1–F5), ultra-fast & battery-friendly on the Apple Neural Engine (0% GPU load).";
 "Standard-Prompt wiederherstellen" = "Restore default prompt";
@@ -2378,6 +2414,7 @@
 "Sucht in: %@" = "Searches: %@";
 "Sucht neue Quellen …" = "Searching new sources …";
 "Sucht …" = "Searching …";
+"Suchumfang" = "Search scope";
 "Supertonic 3 (ANE) für Tempo, Pocket TTS / Phonon / ZONOS3-Mini (MLX) für natürliche Podcast-Stimmen" = "Supertonic 3 (ANE) for speed, Pocket TTS / Phonon / ZONOS3-Mini (MLX) for natural podcast voices";
 "Symbol im Dock" = "Icon in Dock";
 "Symbol in der Menüleiste" = "Icon in menu bar";
@@ -2412,6 +2449,7 @@
 "Tempo" = "Speed";
 "Tempo am Netzteil" = "Speed on AC power";
 "Tempo auf Akku" = "Speed on battery";
+"Tempo beim Indizieren" = "Indexing speed";
 "Tempo je Stromquelle und Sprachmodell entladen" = "Speed per power source and unloading the language model";
 "Tempo und Trefferqualität der geladenen Modelle auf deiner Bibliothek" = "Speed and hit quality of the downloaded models on your library";
 "Tempo, Akku und Speicher je Modus" = "Speed, battery and memory per mode";
@@ -2595,6 +2633,8 @@
 "Vision-Projektor (optional)" = "Vision projector (optional)";
 "Vision-Projektor, Reranker und Transkription werden unabhängig vom Textmodell schneller entladen, um GPU-Speicher sofort wieder freizugeben." = "Vision projector, reranker and transcription unload sooner than the text model to free GPU memory promptly.";
 "Visualisiere Zusammenhänge deiner Unterlagen" = "Visualize connections across your materials";
+"Voll" = "Full";
+"Voll (Standard)" = "Full (default)";
 "Volle Parallelisierung & Tempo" = "Full parallelization & peak speed";
 "Volle Parallelisierung & größtes Tempo" = "Full parallelism & peak speed";
 "Volle Parallelisierung, große Batches, maximale Geschwindigkeit" = "Full parallelism, large batches, maximum speed";
@@ -2774,6 +2814,8 @@
 "Zusatz-Indizes" = "Additional Indexes";
 "Zusatzparameter (chat_template_kwargs)" = "Extra parameters (chat_template_kwargs)";
 "Zusätzlich Bildvektoren für Abbildungen und Folien" = "Image vectors for figures and slides as well";
+"Zusätzlich Bildvektoren für Abbildungen und Folien. Vorlesungsaufnahmen werden immer transkribiert und als Text durchsuchbar." = "Adds image vectors for figures and slides. Lecture recordings are always transcribed and searchable as text.";
+"Zusätzlich Bildvektoren und direktes Audio-Signal neben dem Transkript. Vorlesungsaufnahmen werden immer transkribiert und als Text durchsuchbar." = "Adds image vectors and direct audio signals alongside the transcript. Lecture recordings are always transcribed and searchable as text.";
 "Zusätzliche Schalter für lokale Server (z. B. verification = true oder enable_thinking = false)." = "Additional flags for local servers (e.g. verification = true or enable_thinking = false).";
 "Zwei passende Fragen zum Weiterlesen unter jeder Antwort" = "Two fitting questions to read on below every answer";
 "Zweites Dokument daneben öffnen" = "Open a second document next to it";

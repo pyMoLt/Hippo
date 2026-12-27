@@ -585,12 +585,30 @@ public enum HippoEnergyMode: String, Codable, CaseIterable, Identifiable, Sendab
     }
 
     public var caption: String {
+        caption(hasEfficiencyTier: HippoHardwareProfile.current.hasEfficiencyTier, isDesktop: HippoHardwareProfile.current.isDesktop)
+    }
+
+    /// Context-aware description that omits battery claims on Desktops and avoids
+    /// claiming efficiency cores on chips without an Efficiency perflevel.
+    public func caption(hasEfficiencyTier: Bool, isDesktop: Bool) -> String {
         switch self {
-        case .auto: return "Netzteil: Maximal · Akku: Ausgewogen · Stromsparmodus: Sparsam"
-        case .saver: return "1 Hintergrund-Worker, kleine Batches, minimaler Speicher"
-        case .balanced: return "2 Worker, mittlere Batches, ausgewogene GPU-Last"
-        case .maximum: return "Volle Parallelisierung, große Batches, maximale Geschwindigkeit"
+        case .auto:
+            return isDesktop
+                ? "Passt sich automatisch an den macOS-Stromsparmodus an"
+                : "Netzteil: Maximal · Akku: Sparsam · Stromsparmodus: Sparsam"
+        case .saver:
+            return hasEfficiencyTier
+                ? "1 Hintergrund-Worker auf Effizienzkernen, kleine Batches, minimaler Speicher"
+                : "1 Hintergrund-Worker, kleine Batches, minimaler Speicher"
+        case .balanced:
+            return "Mittlere Worker- & Batch-Größe, ausgewogene GPU-Last"
+        case .maximum:
+            return "Volle Parallelisierung, große Batches, maximale Geschwindigkeit"
         }
+    }
+
+    public static func availableCases(hasInternalBattery: Bool) -> [HippoEnergyMode] {
+        hasInternalBattery ? [.auto, .saver, .balanced, .maximum] : [.saver, .balanced, .maximum]
     }
 
     public static func from(_ s: HippoSettings) -> HippoEnergyMode? {
@@ -735,6 +753,8 @@ public struct HippoSettings: Codable, Equatable, Sendable {
 
     // 3. Energie & Akku-Management
     public var energyMode: HippoEnergyMode = .auto
+    public var hardwareMemoryTier: HardwareMemoryTierSetting = .auto
+    public var desktopLoadBudget: DesktopLoadBudget = .full
     public var indexOnlyOnACPower: Bool = false
     public var pauseOnLowPowerMode: Bool = true
     public var throttlingMode: IndexingThrottleMode = .turbo
@@ -992,6 +1012,28 @@ Wenn die Antwort nicht in den Quellen enthalten ist, weise klar darauf hin.
         unloadBeforeSwitchingModel = true
     }
 
+    public func resolvedMemoryClass(for hardware: HippoHardwareProfile = .current) -> HardwareMemoryClass {
+        hardware.resolvedMemoryClass(for: hardwareMemoryTier)
+    }
+
+    /// Resets manual engine and RAM-profile overrides and applies hardware-appropriate performance defaults
+    /// for the detected Mac (including Desktop vs. MacBook handling).
+    public mutating func applyRecommendedPerformance(for hardware: HippoHardwareProfile = .current) {
+        hardwareMemoryTier = .auto
+        let memClass = hardware.detectedMemoryClass
+        resetAdvancedEngineOverrides()
+        allowDualGPUAndANEInMaxMode = hardware.recommendedDualGPUAndANE(memoryClass: memClass)
+        let recommendedMode = hardware.recommendedEnergyMode(memoryClass: memClass)
+        recommendedMode.apply(to: &self)
+        if hardware.isDesktop {
+            indexOnlyOnACPower = false
+            desktopLoadBudget = .full
+        } else {
+            batteryWattCap = 15
+            acWattCap = 0
+        }
+    }
+
     public var hasAdvancedEngineOverrides: Bool {
         advancedEmbedBatchChunks > 0 || advancedLlamaContextTokens > 0 || advancedMLXCacheLimitMB > 0
             || advancedRenderWorkers > 0 || advancedMaxChunkTokens > 0
@@ -1190,6 +1232,8 @@ Wenn die Antwort nicht in den Quellen enthalten ist, weise klar darauf hin.
         } else {
             energyMode = HippoEnergyMode.from(throttling: throttlingMode, battery: batteryThrottlingMode) ?? d.energyMode
         }
+        hardwareMemoryTier = (try? c.decodeIfPresent(HardwareMemoryTierSetting.self, forKey: .hardwareMemoryTier)) ?? d.hardwareMemoryTier
+        desktopLoadBudget = (try? c.decodeIfPresent(DesktopLoadBudget.self, forKey: .desktopLoadBudget)) ?? d.desktopLoadBudget
         idleMemoryMode = try c.decodeIfPresent(IdleMemoryMode.self, forKey: .idleMemoryMode) ?? d.idleMemoryMode
         idleTimeoutMinutes = try c.decodeIfPresent(Int.self, forKey: .idleTimeoutMinutes) ?? d.idleTimeoutMinutes
         preferNeuralEngine = try c.decodeIfPresent(Bool.self, forKey: .preferNeuralEngine) ?? d.preferNeuralEngine
